@@ -1,0 +1,9 @@
+{
+  "appId": "com.yonyou.mathmole",
+  "appName": "数学打地鼠",
+  "webDir": ".",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  }
+}

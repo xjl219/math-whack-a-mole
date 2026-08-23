@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4fc3f7"/>
+      <stop offset="45%" stop-color="#81d4fa"/>
+      <stop offset="70%" stop-color="#aed581"/>
+      <stop offset="100%" stop-color="#43a047"/>
+    </linearGradient>
+    <radialGradient id="moleSkin" cx="50%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#b26a3c"/>
+      <stop offset="65%" stop-color="#7a4120"/>
+      <stop offset="100%" stop-color="#4e260e"/>
+    </radialGradient>
+    <radialGradient id="moleBelly" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffe0b2"/>
+      <stop offset="80%" stop-color="#ffb74d"/>
+      <stop offset="100%" stop-color="#f57c00"/>
+    </radialGradient>
+    <linearGradient id="goldHammer" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff59d"/>
+      <stop offset="30%" stop-color="#fbc02d"/>
+      <stop offset="70%" stop-color="#f57f17"/>
+      <stop offset="100%" stop-color="#ff6f00"/>
+    </linearGradient>
+    <linearGradient id="crownGrad" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#ff8f00"/>
+      <stop offset="60%" stop-color="#ffea00"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 背景圆角矩形 -->
+  <rect width="512" height="512" rx="115" fill="url(#bgGrad)"/>
+
+  <!-- 光芒 -->
+  <circle cx="256" cy="240" r="190" fill="#ffffff" opacity="0.25"/>
+
+  <!-- 地洞与泥土 -->
+  <ellipse cx="256" cy="420" rx="190" ry="50" fill="#3e2723"/>
+  <ellipse cx="256" cy="420" rx="160" ry="38" fill="#27150c"/>
+
+  <!-- 地鼠耳朵 -->
+  <ellipse cx="140" cy="180" rx="42" ry="36" fill="#5d2f16"/>
+  <ellipse cx="140" cy="180" rx="26" ry="22" fill="#ffab91"/>
+  <ellipse cx="372" cy="180" rx="42" ry="36" fill="#5d2f16"/>
+  <ellipse cx="372" cy="180" rx="26" ry="22" fill="#ffab91"/>
+
+  <!-- 地鼠身体与头部 -->
+  <path d="M 130 420 C 115 250, 150 140, 256 140 C 362 140, 397 250, 382 420 Z" fill="url(#moleSkin)" stroke="#3e2723" stroke-width="8"/>
+  <ellipse cx="256" cy="320" rx="90" ry="75" fill="url(#moleBelly)"/>
+
+  <!-- 腮红 -->
+  <circle cx="170" cy="270" r="24" fill="#ff8a80" opacity="0.8"/>
+  <circle cx="342" cy="270" r="24" fill="#ff8a80" opacity="0.8"/>
+
+  <!-- 眼睛 -->
+  <ellipse cx="200" cy="225" rx="20" ry="24" fill="#212121"/>
+  <circle cx="194" cy="216" r="7" fill="#fff"/>
+  <ellipse cx="312" cy="225" rx="20" ry="24" fill="#212121"/>
+  <circle cx="306" cy="216" r="7" fill="#fff"/>
+
+  <!-- 鼻子与嘴巴 -->
+  <ellipse cx="256" cy="260" rx="24" ry="18" fill="#ff7043" stroke="#d84315" stroke-width="4"/>
+  <path d="M 235 285 Q 256 315 277 285" stroke="#3e2723" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <polygon points="250,285 262,285 256,298" fill="#fff" stroke="#3e2723" stroke-width="2"/>
+
+  <!-- 王者皇冠 -->
+  <polygon points="195,145 220,95 256,125 292,95 317,145" fill="url(#crownGrad)" stroke="#e65100" stroke-width="6"/>
+  <circle cx="220" cy="95" r="7" fill="#ff1744"/>
+  <circle cx="256" cy="125" r="7" fill="#00e5ff"/>
+  <circle cx="292" cy="95" r="7" fill="#ff1744"/>
+
+  <!-- 3D 黄金战锤（右下侧） -->
+  <g transform="translate(320, 260) rotate(25)">
+    <rect x="35" y="30" width="22" height="110" rx="10" fill="#8d6e63" stroke="#3e2723" stroke-width="5"/>
+    <rect x="-10" y="-10" width="115" height="50" rx="14" fill="url(#goldHammer)" stroke="#d84315" stroke-width="6"/>
+    <line x1="0" y1="-2" x2="95" y2="-2" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.9"/>
+    <polygon points="46,-4 51,7 63,8 54,16 57,28 47,21 37,28 40,16 31,8 43,7" fill="#fff" stroke="#ff6f00" stroke-width="2"/>
+  </g>
+
+  <!-- 题目装饰徽章：1+1=2 -->
+  <g transform="translate(60, 360)">
+    <rect width="130" height="50" rx="18" fill="#ffffff" stroke="#ff9800" stroke-width="4" filter="drop-shadow(0 8px 12px rgba(0,0,0,0.25))"/>
+    <text x="65" y="34" font-family="Arial, sans-serif" font-size="24" font-weight="900" fill="#d84315" text-anchor="middle">18 + 7 = ?</text>
+  </g>
+</svg>

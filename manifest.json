@@ -1,0 +1,30 @@
+{
+  "name": "趣味数学打地鼠 · 口算大作战",
+  "short_name": "数学打地鼠",
+  "description": "3D锤王与勇者屠龙口算对战游戏，专为小学生打造的数学口算练习神器！",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#4fc3f7",
+  "theme_color": "#ff9800",
+  "categories": ["education", "games"],
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

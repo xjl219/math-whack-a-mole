@@ -1,0 +1,4801 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>🐹 趣味数学打地鼠 · 口算大作战 (3D 锤王版)</title>
+  
+  <!-- PWA & Mobile App Support (Android & iOS) -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#ff9800">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="数学打地鼠">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
+  <style>
+    :root {
+      --primary-color: #ff9800;
+      --primary-dark: #e65100;
+      --accent-color: #4caf50;
+      --accent-dark: #2e7d32;
+      --danger-color: #f44336;
+      --bg-sky-top: #29b6f6;
+      --bg-sky-bottom: #81d4fa;
+      --grass-green: #66bb6a;
+      --grass-dark: #2e7d32;
+      --card-bg: rgba(255, 255, 255, 0.96);
+      --font-family: 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+      --hammer-scale: 1.0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font-family);
+      min-height: 100vh;
+      background: linear-gradient(180deg, #4fc3f7 0%, #81d4fa 30%, #b3e5fc 45%, #c8e6c9 55%, #aed581 70%, #66bb6a 85%, #2e7d32 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-x: hidden;
+      color: #333;
+      perspective: 1200px;
+      position: relative;
+    }
+
+    /* ==================== 动态天空背景层 ==================== */
+    .sky-layer {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    /* 太阳 */
+    .sun {
+      position: absolute;
+      top: 3%; right: 8%;
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff59d 0%, #ffeb3b 40%, #ffc107 70%, #ff9800 100%);
+      box-shadow: 0 0 60px rgba(255, 235, 59, 0.6), 0 0 120px rgba(255, 193, 7, 0.3);
+      animation: sunPulse 3s infinite ease-in-out;
+    }
+
+    .sun::before {
+      content: '';
+      position: absolute;
+      top: -20px; left: -20px;
+      width: 120px; height: 120px;
+      background: conic-gradient(from 0deg, transparent 0deg, rgba(255, 235, 59, 0.3) 10deg, transparent 20deg, transparent 30deg, rgba(255, 235, 59, 0.3) 40deg, transparent 50deg, transparent 60deg, rgba(255, 235, 59, 0.3) 70deg, transparent 80deg, transparent 90deg, rgba(255, 235, 59, 0.3) 100deg, transparent 110deg, transparent 120deg, rgba(255, 235, 59, 0.3) 130deg, transparent 140deg, transparent 150deg, rgba(255, 235, 59, 0.3) 160deg, transparent 170deg, transparent 180deg, rgba(255, 235, 59, 0.3) 190deg, transparent 200deg, transparent 210deg, rgba(255, 235, 59, 0.3) 220deg, transparent 230deg, transparent 240deg, rgba(255, 235, 59, 0.3) 250deg, transparent 260deg, transparent 270deg, rgba(255, 235, 59, 0.3) 280deg, transparent 290deg, transparent 300deg, rgba(255, 235, 59, 0.3) 310deg, transparent 320deg, transparent 330deg, rgba(255, 235, 59, 0.3) 340deg, transparent 350deg);
+      border-radius: 50%;
+      animation: sunRays 20s linear infinite;
+    }
+
+    @keyframes sunPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    @keyframes sunRays {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* 漂浮云朵 */
+    .cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 50px;
+      filter: blur(2px);
+      animation: cloudDrift linear infinite;
+    }
+
+    .cloud::before, .cloud::after {
+      content: '';
+      position: absolute;
+      background: inherit;
+      border-radius: 50%;
+    }
+
+    .cloud-1 {
+      top: 8%; left: -80px;
+      width: 100px; height: 30px;
+      animation-duration: 35s;
+    }
+    .cloud-1::before { width: 50px; height: 50px; top: -25px; left: 15px; }
+    .cloud-1::after { width: 40px; height: 40px; top: -18px; left: 50px; }
+
+    .cloud-2 {
+      top: 15%; left: -120px;
+      width: 140px; height: 35px;
+      opacity: 0.7;
+      animation-duration: 50s;
+      animation-delay: -10s;
+    }
+    .cloud-2::before { width: 60px; height: 60px; top: -30px; left: 25px; }
+    .cloud-2::after { width: 50px; height: 50px; top: -22px; left: 70px; }
+
+    .cloud-3 {
+      top: 5%; left: -60px;
+      width: 80px; height: 25px;
+      opacity: 0.6;
+      animation-duration: 28s;
+      animation-delay: -15s;
+    }
+    .cloud-3::before { width: 40px; height: 40px; top: -20px; left: 10px; }
+    .cloud-3::after { width: 35px; height: 35px; top: -15px; left: 40px; }
+
+    @keyframes cloudDrift {
+      from { transform: translateX(0); }
+      to { transform: translateX(calc(100vw + 200px)); }
+    }
+
+    /* 飞舞蝴蝶 */
+    .butterfly {
+      position: absolute;
+      font-size: 1.5rem;
+      animation: butterflyFly 15s linear infinite;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+      z-index: 2;
+    }
+
+    .butterfly-1 { top: 25%; left: -30px; animation-delay: 0s; }
+    .butterfly-2 { top: 40%; left: -30px; animation-delay: -7s; font-size: 1.2rem; }
+
+    @keyframes butterflyFly {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(30vw, -30px) rotate(10deg); }
+      50% { transform: translate(50vw, 20px) rotate(-5deg); }
+      75% { transform: translate(75vw, -15px) rotate(8deg); }
+      100% { transform: translate(calc(100vw + 50px), 0) rotate(0deg); }
+    }
+
+    /* 远山剪影 */
+    .hills {
+      position: absolute;
+      bottom: 15%;
+      left: 0;
+      width: 100%;
+      height: 120px;
+      z-index: 1;
+      opacity: 0.4;
+    }
+
+    /* ==================== 怪兽模式：夜间魔法场景 ==================== */
+    .moon {
+      position: absolute;
+      top: 3%; right: 8%;
+      width: 74px; height: 74px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ffffff 0%, #f3e5f5 40%, #ce93d8 100%);
+      box-shadow: 0 0 40px rgba(206, 147, 216, 0.7), 0 0 100px rgba(149, 117, 205, 0.45);
+      display: none;
+      animation: sunPulse 3.5s infinite ease-in-out;
+    }
+
+    .moon::before {
+      content: '';
+      position: absolute;
+      top: -9px; left: -11px;
+      width: 58px; height: 58px;
+      border-radius: 50%;
+      box-shadow: inset -8px -5px 0 0 rgba(40, 20, 90, 0.5);
+    }
+
+    .night-stars {
+      position: absolute;
+      top: 6%; left: 5%;
+      width: 3px; height: 3px;
+      border-radius: 50%;
+      background: #fff;
+      display: none;
+      box-shadow:
+        60px 30px #fff, 140px 10px #ffe082, 220px 45px #fff, 300px 20px #b39ddb,
+        380px 60px #fff, 90px 90px #ffe082, 260px 110px #fff, 340px 130px #fff,
+        40px 150px #b39ddb, 180px 170px #fff, 320px 180px #ffe082, 120px 200px #fff;
+      animation: starsTwinkle 2.4s infinite ease-in-out;
+    }
+
+    @keyframes starsTwinkle {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 1; }
+    }
+
+    /* 主题整体切换：白天草原 → 夜间魔法世界 */
+    body.monster-theme {
+      background: linear-gradient(180deg, #1a1a40 0%, #28285c 25%, #4527a0 45%, #6a1b9a 55%, #4a148c 70%, #311b92 85%, #1a0976 100%);
+    }
+
+    body.monster-theme .sun { display: none; }
+    body.monster-theme .moon { display: block; }
+    body.monster-theme .night-stars { display: block; }
+    body.monster-theme .cloud { background: rgba(179, 157, 219, 0.3); }
+    body.monster-theme .speed-lines {
+      background: repeating-conic-gradient(from 0deg, rgba(179, 157, 219, 0.4) 0deg 4deg, transparent 4deg 12deg);
+    }
+
+    /* 恶龙模式：隐藏全部打地鼠场景元素（土堆/洞口/草丛/远山草地） */
+    body.monster-theme .dirt-mound,
+    body.monster-theme .hole-rim,
+    body.monster-theme .grass-front,
+    body.monster-theme .hills {
+      display: none;
+    }
+
+    /* 远景：夜空火山群 + 城堡剪影（恶龙巢穴地貌，替代远山草地） */
+    .volcano-scene {
+      display: none;
+      position: absolute;
+      bottom: 15%;
+      left: 0;
+      width: 100%;
+      height: 120px;
+      z-index: 1;
+      opacity: 0.85;
+    }
+
+    body.monster-theme .volcano-scene { display: block; }
+
+    .volcano-glow { animation: volcanoBreath 3.2s infinite ease-in-out; }
+
+    @keyframes volcanoBreath {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 1; }
+    }
+
+    /* 岩浆湖（替代地鼠洞口，位于角色身后） */
+    .lava-crater {
+      display: none;
+      position: absolute;
+      bottom: 26px;
+      width: 244px;
+      height: 66px;
+      z-index: 1;
+      transform: translateZ(5px);
+      pointer-events: none;
+      filter: drop-shadow(0 0 18px rgba(255, 109, 0, 0.65));
+    }
+
+    body.monster-theme .lava-crater { display: block; }
+
+    .lava-crater .lava-pulse { animation: lavaPulse 2.2s infinite ease-in-out; }
+
+    @keyframes lavaPulse {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
+    }
+
+    /* 火山岩环（替代泥土丘，位于角色身后） */
+    .lair-rocks {
+      display: none;
+      position: absolute;
+      bottom: 0;
+      width: 308px;
+      height: 88px;
+      z-index: 2;
+      transform: translateZ(20px);
+      pointer-events: none;
+      filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.55));
+    }
+
+    body.monster-theme .lair-rocks { display: block; }
+
+    /* 前景黑曜石尖岩（替代洞口前草丛） */
+    .rock-spikes {
+      display: none;
+      position: absolute;
+      bottom: -8px;
+      width: 330px;
+      height: 46px;
+      z-index: 5;
+      pointer-events: none;
+      transform: translateZ(35px);
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6));
+    }
+
+    body.monster-theme .rock-spikes { display: block; }
+
+    /* 剑光蓝色辉光 */
+    body.monster-theme .hammer-wrapper {
+      filter: drop-shadow(0 18px 22px rgba(0,0,0,0.6)) drop-shadow(0 0 16px rgba(103, 232, 249, 0.85));
+    }
+
+    /* ==================== 漫画速度线背景 ==================== */
+    .speed-lines {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      pointer-events: none;
+      background: repeating-conic-gradient(from 0deg, rgba(255, 235, 59, 0.35) 0deg 4deg, transparent 4deg 12deg);
+      opacity: 0;
+      z-index: 8;
+      transition: opacity 0.1s ease;
+    }
+
+    .speed-lines.active {
+      opacity: 1;
+      animation: spinSpeed 0.35s linear infinite;
+    }
+
+    @keyframes spinSpeed {
+      from { transform: scale(1.1) rotate(0deg); }
+      to { transform: scale(1.1) rotate(15deg); }
+    }
+
+    /* ==================== 游戏主容器 ==================== */
+    .game-container {
+      width: 100%;
+      max-width: 530px;
+      height: 100dvh;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 8px 14px 14px;
+      position: relative;
+      z-index: 10;
+      transform-style: preserve-3d;
+    }
+
+    @media (min-width: 600px) and (min-height: 700px) {
+      .game-container {
+        height: auto;
+        min-height: 710px;
+        max-height: 890px;
+        border-radius: 34px;
+        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4), 0 0 0 6px rgba(255, 255, 255, 0.9), inset 0 2px 8px rgba(255, 255, 255, 0.9);
+        background: linear-gradient(180deg, #81d4fa 0%, #e1f5fe 45%, #aed581 45%, #558b2f 100%);
+        overflow: hidden;
+        padding: 12px 18px 18px;
+        transform: rotateX(2deg);
+      }
+
+      /* 怪兽模式：宽屏容器切夜间魔法配色 */
+      body.monster-theme .game-container {
+        background: linear-gradient(180deg, #283593 0%, #5e35b1 44%, #311b92 45%, #1a0976 100%);
+      }
+    }
+
+    /* ==================== 顶部信息栏 ==================== */
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card-bg);
+      padding: 7px 14px;
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15), inset 0 2px 0 #fff;
+      backdrop-filter: blur(10px);
+      border: 2px solid #ffffff;
+      transform: translateZ(20px);
+    }
+
+    .title-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 1.1rem;
+      font-weight: 900;
+      color: #e65100;
+      text-shadow: 0 1px 1px rgba(255,255,255,0.8);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: linear-gradient(180deg, #ffffff 0%, #e0e0e0 100%);
+      border: 2px solid #fff;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.15), inset 0 1px 0 #fff;
+      transition: all 0.12s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .icon-btn:active {
+      transform: translateY(2px) scale(0.92);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+
+    /* ==================== 可折叠选项菜单 ==================== */
+    .control-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin: 6px 0 4px;
+      transform: translateZ(15px);
+    }
+
+    .settings-toggle {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px solid #ffffff;
+      border-radius: 16px;
+      padding: 7px 14px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #37474f;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08), inset 0 1px 0 #fff;
+      backdrop-filter: blur(6px);
+      transition: background 0.15s;
+    }
+
+    .settings-toggle:active {
+      transform: translateY(1px);
+      background: #fff8e1;
+    }
+
+    .settings-summary {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chevron {
+      color: #ff9800;
+      font-size: 1rem;
+      font-weight: 900;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .control-panel.collapsed .chevron {
+      transform: rotate(-90deg);
+    }
+
+    .settings-body {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .control-panel.collapsed .settings-body {
+      display: none;
+    }
+
+    .pill-group {
+      display: flex;
+      justify-content: space-between;
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 4px;
+      border-radius: 16px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08), inset 0 1px 2px rgba(0,0,0,0.05);
+      backdrop-filter: blur(6px);
+    }
+
+    .pill-btn {
+      flex: 1;
+      border: none;
+      padding: 6px 0;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #546e7a;
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .pill-btn.active {
+      background: linear-gradient(180deg, #ff7043 0%, #d84315 100%);
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(216, 67, 21, 0.4), inset 0 1px 0 rgba(255,255,255,0.4);
+      transform: scale(1.03) translateZ(10px);
+    }
+
+    .pill-btn.op-active {
+      background: linear-gradient(180deg, #42a5f5 0%, #1565c0 100%);
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(21, 101, 192, 0.4), inset 0 1px 0 rgba(255,255,255,0.4);
+      transform: scale(1.03) translateZ(10px);
+    }
+
+    /* ==================== 合并一体化状态与进度条 ==================== */
+    .merged-status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 12px;
+      background: rgba(255, 255, 255, 0.94);
+      border-radius: 16px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      border: 1.5px solid #ffffff;
+      transform: translateZ(25px);
+      margin: 2px 0 4px 0;
+      backdrop-filter: blur(8px);
+    }
+
+    .monster-theme .merged-status-bar {
+      background: rgba(24, 33, 38, 0.92);
+      border: 1.5px solid #37474f;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 109, 0, 0.3);
+      color: #fff;
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.85rem;
+      font-weight: 900;
+      color: #0d47a1;
+      white-space: nowrap;
+    }
+
+    .monster-theme .status-left {
+      color: #ff9100;
+    }
+
+    .accuracy-text {
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.5px;
+    }
+
+    .status-center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      padding: 0 4px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #e0e0e0;
+      border-radius: 6px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.15);
+    }
+
+    .monster-theme .progress-bar {
+      background: #10171a;
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.6);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ff9800, #ff5722, #4caf50);
+      border-radius: 6px;
+      width: 10%;
+      transition: width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 0 8px rgba(255, 152, 0, 0.5);
+    }
+
+    .monster-theme .progress-fill {
+      background: linear-gradient(90deg, #ff3d00, #ff9100, #ffff00);
+      box-shadow: 0 0 10px rgba(255, 61, 0, 0.8);
+    }
+
+    .progress-dots {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 2px;
+      padding: 0 1px;
+    }
+
+    .progress-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #cfd8dc;
+      transition: all 0.3s;
+    }
+
+    .monster-theme .progress-dot {
+      background: #37474f;
+    }
+
+    .progress-dot.done {
+      background: #4caf50;
+      box-shadow: 0 0 6px rgba(76, 175, 80, 0.6);
+      transform: scale(1.2);
+    }
+
+    .monster-theme .progress-dot.done {
+      background: #00e676;
+      box-shadow: 0 0 6px rgba(0, 230, 118, 0.8);
+    }
+
+    .progress-dot.current {
+      background: #ff9800;
+      box-shadow: 0 0 10px rgba(255, 152, 0, 0.8);
+      transform: scale(1.35);
+      animation: dotPulse 0.8s infinite;
+    }
+
+    .monster-theme .progress-dot.current {
+      background: #ff3d00;
+      box-shadow: 0 0 10px rgba(255, 61, 0, 0.9);
+    }
+
+    .progress-dot.wrong {
+      background: #f44336;
+      box-shadow: 0 0 6px rgba(244, 67, 54, 0.8);
+    }
+
+    @keyframes dotPulse {
+      0%, 100% { transform: scale(1.35); }
+      50% { transform: scale(1.65); }
+    }
+
+    .status-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .speed-badge {
+      background: linear-gradient(135deg, #ffd600, #ff6d00);
+      color: #fff;
+      padding: 2px 7px;
+      border-radius: 10px;
+      font-size: 0.74rem;
+      font-weight: 900;
+      box-shadow: 0 2px 6px rgba(255, 109, 0, 0.35);
+      text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    }
+
+    .speed-badge.sss {
+      background: linear-gradient(135deg, #ff1744, #ff9100, #ffea00, #00e676, #00e5ff);
+      background-size: 200% 200%;
+      animation: rainbowFlow 0.5s linear infinite;
+    }
+
+    @keyframes rainbowFlow {
+      0% { background-position: 0% 0%; }
+      100% { background-position: 200% 200%; }
+    }
+
+    .combo-badge {
+      background: linear-gradient(135deg, #ff1744, #ff9100);
+      color: white;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 0.76rem;
+      font-weight: 900;
+      box-shadow: 0 3px 8px rgba(255, 23, 68, 0.45);
+      opacity: 0;
+      transform: scale(0.6);
+      transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .combo-badge.show {
+      opacity: 1;
+      transform: scale(1);
+      animation: comboFlame 0.6s infinite alternate ease-in-out;
+    }
+
+    @keyframes comboFlame {
+      from { filter: drop-shadow(0 0 4px #ff5722); transform: scale(1); }
+      to { filter: drop-shadow(0 0 12px #ffeb3b); transform: scale(1.12); }
+    }
+
+    .lives-info {
+      display: flex;
+      gap: 2px;
+      font-size: 0.95rem;
+      line-height: 1;
+    }
+
+    .heart-beat {
+      animation: heartBeat 0.8s infinite;
+    }
+
+    @keyframes heartBeat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.15); }
+    }
+
+    /* ==================== 3D 地鼠舞台（弹性放大展示区） ==================== */
+    .mole-stage {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: clamp(195px, 27vh, 265px);
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      margin-top: 4px;
+      perspective: 1100px;
+      transform-style: preserve-3d;
+    }
+
+    /* 挑衅气泡 */
+    .taunt-bubble {
+      position: absolute;
+      top: 8px;
+      left: max(52px, 12%);       /* 避开左上角演示按钮，宽屏时随舞台外移 */
+      right: auto;
+      max-width: min(55%, 250px); /* 窄屏不溢出，长台词自动换行 */
+      transform: scale(0.9) translateZ(70px);
+      background: #ffffff;
+      padding: 5px 14px;
+      border-radius: 22px;
+      font-size: 0.9rem;
+      font-weight: 900;
+      color: #d84315;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.22), inset 0 2px 0 #fff;
+      border: 3px solid #ff9800;
+      white-space: normal;
+      text-align: center;
+      z-index: 10;
+      pointer-events: none;
+      animation: bubbleFloat 2s infinite ease-in-out;
+    }
+
+    /* 窄屏（手机竖屏）气泡紧凑化 */
+    @media (max-width: 400px) {
+      .taunt-bubble {
+        top: 6px;
+        left: 50px;
+        max-width: calc(100% - 100px);
+        font-size: 0.76rem;
+        padding: 4px 10px;
+        border-radius: 18px;
+      }
+    }
+
+    .taunt-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      left: auto;
+      right: 16px;         /* 小尾巴朝右下，指向地鼠头部 */
+      transform: none;
+      border-width: 10px 8px 0;
+      border-style: solid;
+      border-color: #ff9800 transparent;
+      display: block;
+      width: 0;
+    }
+
+    .taunt-bubble::before {
+      content: '';
+      position: absolute;
+      bottom: -6px;
+      left: auto;
+      right: 19px;
+      transform: none;
+      border-width: 6px 5px 0;
+      border-style: solid;
+      border-color: #ffffff transparent;
+      display: block;
+      width: 0;
+      z-index: 1;
+    }
+
+    @keyframes bubbleFloat {
+      0%, 100% { transform: translateY(0) scale(1) translateZ(70px); }
+      50% { transform: translateY(-7px) scale(1.05) translateZ(76px); }
+    }
+
+    /* 鼓励弹幕 (答对时) */
+    .praise-bubble {
+      position: absolute;
+      top: 2px;
+      left: 50%;
+      max-width: 82%;
+      transform: translateX(-50%) scale(0) translateZ(70px);
+      background: linear-gradient(135deg, #fff59d, #ffeb3b);
+      padding: 6px 18px;
+      border-radius: 22px;
+      font-size: 1.1rem;
+      font-weight: 900;
+      color: #e65100;
+      box-shadow: 0 10px 25px rgba(255, 193, 7, 0.5), inset 0 2px 0 #fff;
+      border: 3px solid #ff9800;
+      white-space: normal;
+      text-align: center;
+      z-index: 11;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .praise-bubble.show {
+      animation: praisePop 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    @keyframes praisePop {
+      0% { transform: translateX(-50%) scale(0) translateY(20px) translateZ(70px); opacity: 0; }
+      20% { transform: translateX(-50%) scale(1.3) translateY(-10px) translateZ(85px); opacity: 1; }
+      40% { transform: translateX(-50%) scale(1) translateY(-15px) translateZ(75px); opacity: 1; }
+      80% { transform: translateX(-50%) scale(1) translateY(-20px) translateZ(60px); opacity: 1; }
+      100% { transform: translateX(-50%) scale(0.8) translateY(-40px) translateZ(45px); opacity: 0; }
+    }
+
+    /* 3D 洞穴与泥土丘（加大版） */
+    .hole-wrapper {
+      position: relative;
+      width: 300px;
+      height: 160px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      transform-style: preserve-3d;
+    }
+
+    .dirt-mound {
+      position: absolute;
+      bottom: 0;
+      width: 300px;
+      height: 84px;
+      background: radial-gradient(ellipse at center, #6d4c41 0%, #4e342e 60%, #3e2723 80%, #1b0000 100%);
+      border-radius: 50% 50% 40% 40% / 60% 60% 30% 30%;
+      box-shadow: inset 0 10px 20px rgba(0,0,0,0.7), 0 14px 28px rgba(0,0,0,0.45);
+      z-index: 2;
+      transform: translateZ(20px);
+    }
+
+    /* 泥土纹理小点（适配 300px 宽） */
+    .dirt-mound::before {
+      content: '';
+      position: absolute;
+      top: 15%; left: 12%;
+      width: 8px; height: 6px;
+      background: #8d6e63;
+      border-radius: 50%;
+      box-shadow:
+        24px 6px 0 #8d6e63,
+        50px -2px 0 #a1887f,
+        76px 8px 0 #8d6e63,
+        102px 2px 0 #a1887f,
+        128px 6px 0 #8d6e63,
+        180px 4px 0 #a1887f,
+        206px 8px 0 #8d6e63,
+        232px 2px 0 #a1887f,
+        38px 22px 0 #a1887f,
+        88px 24px 0 #8d6e63,
+        150px 20px 0 #a1887f,
+        214px 26px 0 #8d6e63;
+      opacity: 0.5;
+    }
+
+    .hole-rim {
+      position: absolute;
+      bottom: 30px;
+      width: 230px;
+      height: 62px;
+      background: radial-gradient(ellipse at center, #0a0503 0%, #1c0e09 60%, #2e1a10 100%);
+      border-radius: 50%;
+      box-shadow: inset 0 18px 30px #000, 0 4px 10px rgba(0,0,0,0.7);
+      z-index: 1;
+      transform: translateZ(5px);
+    }
+
+    .grass-front {
+      position: absolute;
+      bottom: -8px;
+      width: 325px;
+      height: 48px;
+      z-index: 5;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.35));
+      transform: translateZ(35px);
+      animation: grassSway 3s infinite ease-in-out;
+      transform-origin: bottom center;
+    }
+
+    @keyframes grassSway {
+      0%, 100% { transform: translateZ(35px) skewX(0deg); }
+      50% { transform: translateZ(35px) skewX(2deg); }
+    }
+
+    /* 金币喷泉（加大舞台适配） */
+    .coin-fountain {
+      position: absolute;
+      bottom: 55px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 150px;
+      height: 150px;
+      pointer-events: none;
+      z-index: 16;
+      display: none;
+    }
+
+    .coin-fountain.show {
+      display: block;
+    }
+
+    .fountain-coin {
+      position: absolute;
+      font-size: 1.9rem;
+      animation: coinBurst 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+    }
+
+    @keyframes coinBurst {
+      0% { transform: translate(0, 0) scale(0.5) rotate(0deg); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(1.2) rotate(360deg); opacity: 0; }
+    }
+
+    /* 地鼠主角本体（加大版） */
+    .mole-character {
+      position: absolute;
+      bottom: 36px;
+      width: 178px;
+      height: 195px;
+      z-index: 3;
+      transform-origin: bottom center;
+      transform-style: preserve-3d;
+      transform: translateZ(12px);
+      transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    /* 3D 模型内层：Y 轴自转摆动 + 指针跟随视角（--tilt-x / --tilt-y 由 JS 注入） */
+    .mole-3d-body {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      will-change: transform;
+      animation: mole3dSway 4.5s infinite ease-in-out;
+    }
+
+    @keyframes mole3dSway {
+      0%, 100% { transform: rotateY(calc(var(--tilt-x, 0deg) - 7deg)) rotateX(var(--tilt-y, 0deg)); }
+      50% { transform: rotateY(calc(var(--tilt-x, 0deg) + 7deg)) rotateX(var(--tilt-y, 0deg)); }
+    }
+
+    .mole-character.idle-taunt {
+      animation: moleProvokeWild 2.2s infinite ease-in-out;
+    }
+
+    .mole-character.nervous {
+      animation: moleNervousShake 0.15s infinite ease-in-out;
+    }
+
+    .mole-character.hit {
+      animation: molePancakeSquash 0.65s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+    }
+
+    .mole-character.combo-barrage {
+      animation: moleBarrageShake 0.8s ease-out forwards;
+    }
+
+    .mole-character.taunt-wrong {
+      animation: moleWrongTease 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes moleProvokeWild {
+      0% { transform: translateZ(12px) translateY(0) rotate(0deg); }
+      20% { transform: translateZ(18px) translateY(-14px) rotate(-10deg) scale(1.08); }
+      40% { transform: translateZ(12px) translateY(-2px) rotate(4deg); }
+      60% { transform: translateZ(18px) translateY(-14px) rotate(10deg) scale(1.08); }
+      80% { transform: translateZ(12px) translateY(-6px) rotate(-4deg); }
+      100% { transform: translateZ(12px) translateY(0) rotate(0deg); }
+    }
+
+    @keyframes moleNervousShake {
+      0%, 100% { transform: translateZ(12px) translateX(0) rotate(0deg); }
+      25% { transform: translateZ(12px) translateX(-3px) rotate(-2deg); }
+      75% { transform: translateZ(12px) translateX(3px) rotate(2deg); }
+    }
+
+    @keyframes molePancakeSquash {
+      0% { transform: translateZ(12px) translateY(0) scale(1); }
+      15% { transform: translateZ(30px) translateY(28px) scale(1.65, 0.25); }
+      40% { transform: translateZ(20px) translateY(14px) scale(1.3, 0.6); }
+      70% { transform: translateZ(15px) translateY(6px) scale(1.1, 0.85); }
+      100% { transform: translateZ(12px) translateY(0) scale(1); }
+    }
+
+    @keyframes moleBarrageShake {
+      0% { transform: translateZ(30px) translateY(28px) scale(1.7, 0.22); }
+      25% { transform: translateZ(25px) translateY(15px) scale(1.4, 0.5) rotate(-5deg); }
+      50% { transform: translateZ(30px) translateY(28px) scale(1.8, 0.2) rotate(5deg); }
+      75% { transform: translateZ(20px) translateY(10px) scale(1.3, 0.7); }
+      100% { transform: translateZ(12px) translateY(0) scale(1); }
+    }
+
+    @keyframes moleWrongTease {
+      0% { transform: translateZ(12px) translateY(0) rotate(0deg); }
+      20% { transform: translateZ(35px) translateY(-42px) rotate(-14deg) scale(1.2); }
+      45% { transform: translateZ(35px) translateY(-42px) rotate(14deg) scale(1.2); }
+      70% { transform: translateZ(25px) translateY(-25px) rotate(-8deg) scale(1.1); }
+      85% { transform: translateZ(18px) translateY(-10px) rotate(5deg); }
+      100% { transform: translateZ(12px) translateY(0) rotate(0deg) scale(1); }
+    }
+
+    /* 眨眼动画 */
+    .eye-blink {
+      animation: eyeBlink 4s infinite;
+    }
+
+    @keyframes eyeBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.1); }
+    }
+
+    /* 打中角色时的闪光打击特效（地鼠/怪兽通用，怪兽更猛烈） */
+    .mole-character.hit > .mole-3d-body > svg {
+      animation: charHitFlash 0.55s ease-out;
+    }
+
+    .mole-character.combo-barrage > .mole-3d-body > svg {
+      animation: charHitFlash 0.7s ease-out;
+    }
+
+    .mole-character.monster-mode.hit > .mole-3d-body > svg,
+    .mole-character.monster-mode.combo-barrage > .mole-3d-body > svg {
+      animation: monsterHitBlast 0.65s ease-out;
+    }
+
+    @keyframes charHitFlash {
+      0% { filter: none; }
+      25% { filter: brightness(1.9) saturate(1.7) drop-shadow(0 0 8px rgba(255,235,59,0.9)); }
+      55% { filter: brightness(1.2) saturate(1.1); }
+      100% { filter: none; }
+    }
+
+    @keyframes monsterHitBlast {
+      0% { filter: none; }
+      20% { filter: brightness(2.4) saturate(2.2) hue-rotate(-25deg) drop-shadow(0 0 14px rgba(255,152,0,0.95)); }
+      45% { filter: brightness(1.3) saturate(1.3) hue-rotate(12deg); }
+      70% { filter: brightness(1.8) saturate(1.8) hue-rotate(-15deg) drop-shadow(0 0 8px rgba(255,152,0,0.7)); }
+      100% { filter: none; }
+    }
+
+    /* 眩晕星星（加大版） */
+    .dizzy-stars {
+      position: absolute;
+      top: -30px;
+      left: 14px;
+      width: 150px;
+      height: 56px;
+      display: none;
+      z-index: 7;
+      transform: translateZ(45px);
+    }
+
+    .dizzy-stars.show {
+      display: block;
+      animation: spinDucks 0.5s linear infinite;
+    }
+
+    @keyframes spinDucks {
+      0% { transform: translateZ(45px) rotate(0deg) scale(0.9); }
+      50% { transform: translateZ(60px) rotate(180deg) scale(1.25); }
+      100% { transform: translateZ(45px) rotate(360deg) scale(0.9); }
+    }
+
+    .sweat-drop {
+      position: absolute;
+      top: 20px;
+      right: 14px;
+      width: 34px;
+      height: 34px;
+      display: none;
+      z-index: 6;
+      animation: sweatSlide 0.6s ease-out;
+      transform: translateZ(35px);
+    }
+
+    .sweat-drop.show {
+      display: block;
+    }
+
+    @keyframes sweatSlide {
+      0% { transform: translateZ(35px) translateY(-12px) scale(0); opacity: 0; }
+      50% { transform: translateZ(45px) translateY(0) scale(1.3); opacity: 1; }
+      100% { transform: translateZ(35px) translateY(16px) scale(0.8); opacity: 0; }
+    }
+
+    /* 3D 黄金巨锤（连击越大越大，缩放由 --hammer-scale 控制） */
+    .hammer-wrapper {
+      position: absolute;
+      top: -50px;
+      right: 14px;
+      width: 170px;
+      height: 170px;
+      z-index: 12;
+      pointer-events: none;
+      transform-origin: 90% 90%;
+      transform: rotate(40deg) scale(0) translateZ(80px);
+      opacity: 0;
+      filter: drop-shadow(0 18px 22px rgba(0,0,0,0.6));
+    }
+
+    /* 输入待命态：一旦有输入，锤子立即举起悬停蓄势 */
+    .hammer-wrapper.raised {
+      animation: hammerRaiseIn 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.25) forwards;
+    }
+
+    .hammer-wrapper.raised svg {
+      animation: hammerBob 0.85s ease-in-out 0.28s infinite;
+      transform-origin: 90% 90%;
+    }
+
+    @keyframes hammerRaiseIn {
+      0% { opacity: 0; transform: rotate(40deg) scale(0) translateZ(80px); }
+      100% { opacity: 1; transform: translate3d(14px, -20px, 108px) rotate(50deg) scale(var(--hammer-scale)); }
+    }
+
+    @keyframes hammerBob {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-13px) rotate(-7deg); }
+    }
+
+    /* ===== 进退位竖式演示 ===== */
+    .math-card-bottom {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .demo-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px 12px;
+      border: 2px solid #ffb300;
+      border-radius: 999px;
+      background: linear-gradient(145deg, #fff8e1, #ffe082);
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: #e65100;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(230, 81, 0, 0.3);
+      transition: transform 0.15s;
+    }
+
+    .demo-btn:hover { transform: scale(1.1) rotate(-3deg); }
+    .demo-btn:active { transform: scale(0.94); }
+
+    .column-demo {
+      position: absolute;
+      top: 6px;
+      left: 50%;
+      transform: translateX(-50%) translateZ(90px) scale(0.7);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.3), opacity 0.25s;
+      background: linear-gradient(160deg, #ffffff, #fffdf5);
+      border: 3px solid #ffb300;
+      border-radius: 16px;
+      padding: 8px 14px 10px;
+      z-index: 16;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+      min-width: 150px;
+    }
+
+    .column-demo.show {
+      opacity: 1;
+      transform: translateX(-50%) translateZ(90px) scale(1);
+      pointer-events: auto;
+    }
+
+    /* 演示进行中：地鼠缩回洞里听讲，把舞台让给竖式 */
+    .mole-stage.demo-on .mole-character {
+      animation: none !important;
+      opacity: 0.15;
+      transform: translateZ(4px) translateY(150px);
+      transition: transform 0.4s ease-in, opacity 0.4s;
+      pointer-events: none;
+    }
+
+    /* 演示进行中：整个舞台抬到算式卡片之上，避免竖式演示被算式遮挡 */
+    .mole-stage.demo-on {
+      z-index: 30;
+      transform: translateZ(31px);
+    }
+
+    .cd-close {
+      position: absolute;
+      top: -10px;
+      right: -10px;
+      width: 26px;
+      height: 26px;
+      border: 2px solid #c62828;
+      border-radius: 50%;
+      background: #fff;
+      color: #c62828;
+      font-weight: bold;
+      font-size: 0.85rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .cd-title {
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: bold;
+      color: #e65100;
+      margin-bottom: 4px;
+    }
+
+    .cd-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cd-op-slot {
+      width: 26px;
+      text-align: center;
+      flex: none;
+    }
+
+    .cd-op-slot.cd-op {
+      font-size: 1.25rem;
+      font-weight: bold;
+      color: #2e7d32;
+    }
+
+    .cd-cell {
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      font-weight: bold;
+      color: #263238;
+      border-radius: 8px;
+      position: relative;
+      flex: none;
+    }
+
+    .cd-cell.cd-carry {
+      height: 20px;
+      font-size: 0.78rem;
+      color: #d32f2f;
+      font-weight: bold;
+    }
+
+    .cd-cell.cd-mark {
+      animation: cdMarkPop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.5);
+    }
+
+    .cd-cell.cd-active {
+      background: #fff3c4;
+      box-shadow: inset 0 0 0 2px #ffb300;
+    }
+
+    .cd-cell.cd-res {
+      color: #1565c0;
+    }
+
+    .cd-cell.cd-res::before {
+      content: '·';
+      color: #b0bec5;
+    }
+
+    .cd-cell.cd-res.on::before { content: ''; }
+
+    .cd-cell.cd-res.on {
+      animation: cdDigitPop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.5);
+    }
+
+    .cd-underline {
+      height: 3px;
+      background: #263238;
+      border-radius: 2px;
+      margin: 3px 0 3px 26px;
+    }
+
+    .cd-bubble {
+      margin-top: 7px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: #37474f;
+      background: #fff8e1;
+      border: 1.5px dashed #ffb300;
+      border-radius: 10px;
+      padding: 4px 10px;
+      min-height: 1.4em;
+      line-height: 1.45;
+    }
+
+    @keyframes cdMarkPop {
+      0% { transform: scale(0); opacity: 0; }
+      70% { transform: scale(1.35); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes cdDigitPop {
+      0% { transform: scale(0.2); opacity: 0; }
+      70% { transform: scale(1.3); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .hammer-wrapper.strike {
+      animation: hammerWildSmash 0.42s cubic-bezier(0.15, 0.9, 0.2, 1) forwards;
+    }
+
+    .hammer-wrapper.barrage-strike {
+      animation: hammerMultiBarrage 0.8s ease-out forwards;
+    }
+
+    @keyframes hammerWildSmash {
+      0% { opacity: 1; transform: translate3d(34px, -38px, 122px) rotate3d(1, 1, 0, 55deg) scale(calc(var(--hammer-scale) * 1.15)); }
+      35% { opacity: 1; transform: translate3d(-60px, 55px, 30px) rotate3d(0, 0, 1, -45deg) scale(calc(var(--hammer-scale) * 1.3)); }
+      70% { opacity: 1; transform: translate3d(-45px, 40px, 15px) rotate3d(0, 0, 1, -30deg) scale(calc(var(--hammer-scale) * 1.1)); }
+      100% { opacity: 0; transform: translate3d(-10px, 10px, 0px) rotate(15deg) scale(0.7); }
+    }
+
+    @keyframes hammerMultiBarrage {
+      0% { opacity: 1; transform: translate3d(30px, -34px, 116px) rotate(45deg) scale(var(--hammer-scale)); }
+      20% { opacity: 1; transform: translate3d(-60px, 50px, 20px) rotate(-40deg) scale(calc(var(--hammer-scale) * 1.25)); }
+      40% { opacity: 1; transform: translate3d(24px, -28px, 100px) rotate(35deg) scale(var(--hammer-scale)); }
+      60% { opacity: 1; transform: translate3d(-65px, 55px, 20px) rotate(-45deg) scale(calc(var(--hammer-scale) * 1.35)); }
+      80% { opacity: 1; transform: translate3d(20px, -20px, 80px) rotate(20deg) scale(var(--hammer-scale)); }
+      100% { opacity: 0; transform: translate3d(-10px, 10px, 0px) rotate(15deg) scale(0.7); }
+    }
+
+    /* BANG! 爆裂文字（加大舞台适配） */
+    .bang-fx {
+      position: absolute;
+      top: 22px;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0) translateZ(90px);
+      font-size: 2.6rem;
+      font-weight: 900;
+      color: #ffff00;
+      text-shadow: 0 0 20px #ff1744, 4px 4px 0 #b71c1c, -4px -4px 0 #b71c1c, 0 8px 16px rgba(0,0,0,0.7);
+      z-index: 15;
+      pointer-events: none;
+      letter-spacing: 4px;
+      white-space: nowrap;
+    }
+
+    .bang-fx.show {
+      animation: bangPopWild 0.55s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    @keyframes bangPopWild {
+      0% { transform: translate(-50%, -10%) scale(0) rotate(-20deg) translateZ(0); opacity: 0; }
+      35% { transform: translate(-50%, -60%) scale(1.6) rotate(8deg) translateZ(120px); opacity: 1; }
+      100% { transform: translate(-50%, -95%) scale(0.9) rotate(0deg) translateZ(40px); opacity: 0; }
+    }
+
+    /* 震屏 */
+    .shake-screen {
+      animation: screenShock 0.35s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    .shake-screen-dragon {
+      animation: dragonShock 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    @keyframes screenShock {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      15% { transform: translate3d(-12px, 8px, 0) rotate(-1deg); }
+      30% { transform: translate3d(12px, -8px, 0) rotate(1deg); }
+      45% { transform: translate3d(-8px, 5px, 0); }
+      60% { transform: translate3d(8px, -5px, 0); }
+      75% { transform: translate3d(-4px, 2px, 0); }
+    }
+
+    @keyframes dragonShock {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      10% { transform: translate3d(-20px, 14px, 0) rotate(-2.5deg); }
+      25% { transform: translate3d(18px, -16px, 0) rotate(3deg); }
+      40% { transform: translate3d(-16px, 10px, 0) rotate(-1.8deg); }
+      55% { transform: translate3d(12px, -8px, 0) rotate(1.2deg); }
+      70% { transform: translate3d(-8px, 5px, 0); }
+      85% { transform: translate3d(4px, -3px, 0); }
+    }
+
+    /* 斩击裂空弧光 */
+    .slash-arc {
+      position: absolute;
+      top: 35%;
+      left: 50%;
+      width: 260px;
+      height: 180px;
+      transform: translate(-50%, -50%) scale(0) rotate(-35deg) translateZ(85px);
+      pointer-events: none;
+      z-index: 14;
+      opacity: 0;
+      filter: drop-shadow(0 0 16px #ffea00) drop-shadow(0 0 30px #ff3d00);
+    }
+
+    .slash-arc.show {
+      animation: slashWave 0.45s cubic-bezier(0.1, 0.9, 0.2, 1) forwards;
+    }
+
+    @keyframes slashWave {
+      0% { transform: translate(-75%, -20%) scale(0.3) rotate(-55deg) translateZ(85px); opacity: 0; }
+      20% { transform: translate(-50%, -50%) scale(1.4) rotate(-20deg) translateZ(95px); opacity: 1; }
+      55% { transform: translate(-30%, -70%) scale(1.1) rotate(15deg) translateZ(90px); opacity: 0.85; }
+      100% { transform: translate(-15%, -90%) scale(0.6) rotate(38deg) translateZ(60px); opacity: 0; }
+    }
+
+    /* 同心能量扩散震波 */
+    .shockwave-ring {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 4px solid #ff9100;
+      box-shadow: 0 0 22px #ff3d00, inset 0 0 15px #ffea00;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(0) translateZ(75px);
+      z-index: 13;
+      opacity: 0;
+    }
+
+    .shockwave-ring.show {
+      animation: shockwaveExpand 0.55s ease-out forwards;
+    }
+
+    @keyframes shockwaveExpand {
+      0% { transform: translate(-50%, -50%) scale(0.2) translateZ(75px); opacity: 1; border-width: 6px; }
+      40% { opacity: 0.95; }
+      100% { transform: translate(-50%, -50%) scale(7.8) translateZ(75px); opacity: 0; border-width: 1px; }
+    }
+
+    /* 恶龙受击卡肉顿挫 */
+    .mole-character.hit-freeze {
+      filter: brightness(2.8) contrast(1.5) drop-shadow(0 0 30px rgba(255, 235, 59, 1)) !important;
+    }
+
+    /* ==================== 恶龙模式专用：黑曜石战台与全躯站立 BOSS ==================== */
+    .monster-theme .hole-wrapper {
+      display: none !important; /* 彻底去除地鼠地洞与泥土圆环 */
+    }
+
+    .dragon-altar {
+      display: none;
+      position: absolute;
+      bottom: 2px;
+      left: 50%;
+      transform: translateX(-50%) translateZ(15px);
+      width: 330px;
+      height: 80px;
+      z-index: 2;
+      pointer-events: none;
+      filter: drop-shadow(0 15px 25px rgba(0,0,0,0.9));
+    }
+
+    .monster-theme .dragon-altar {
+      display: block;
+    }
+
+    /* 恶龙全躯 BOSS 容器（立于战台之上） */
+    .dragon-boss-wrapper {
+      display: none;
+      position: absolute;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateZ(25px);
+      width: 220px;
+      height: 220px;
+      z-index: 5;
+      transform-origin: bottom center;
+      transform-style: preserve-3d;
+    }
+
+    .monster-theme .dragon-boss-wrapper {
+      display: block;
+    }
+
+    /* 恶龙全躯 3D 呼吸律动与振翅 */
+    .dragon-boss-wrapper.idle-taunt {
+      animation: dragonBreathing 3s infinite ease-in-out;
+    }
+
+    .dragon-boss-wrapper.nervous {
+      animation: dragonNervousRumble 0.18s infinite ease-in-out;
+    }
+
+    .dragon-boss-wrapper.hit {
+      animation: dragonHitRecoil 0.65s cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards;
+    }
+
+    .dragon-boss-wrapper.combo-barrage {
+      animation: dragonBerserkShatter 0.85s ease-out forwards;
+    }
+
+    .dragon-boss-wrapper.taunt-wrong {
+      animation: dragonRoarFlame 1.1s cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards;
+    }
+
+    @keyframes dragonBreathing {
+      0%, 100% { transform: translateX(-50%) translateZ(25px) translateY(0) scale(1); }
+      50% { transform: translateX(-50%) translateZ(30px) translateY(-8px) scale(1.03, 0.98); }
+    }
+
+    @keyframes dragonNervousRumble {
+      0%, 100% { transform: translateX(-50%) translateZ(25px) translate3d(0, 0, 0) rotate(0deg); }
+      25% { transform: translateX(-50%) translateZ(25px) translate3d(-3px, 1px, 0) rotate(-1.5deg); }
+      75% { transform: translateX(-50%) translateZ(25px) translate3d(3px, -1px, 0) rotate(1.5deg); }
+    }
+
+    @keyframes dragonHitRecoil {
+      0% { transform: translateX(-50%) translateZ(25px) scale(1); }
+      15% { transform: translateX(-50%) translateZ(40px) translateY(18px) scale(1.25, 0.75) rotate(-6deg); }
+      45% { transform: translateX(-50%) translateZ(30px) translateY(-12px) scale(0.9, 1.15) rotate(4deg); }
+      75% { transform: translateX(-50%) translateZ(28px) translateY(4px) scale(1.05, 0.95); }
+      100% { transform: translateX(-50%) translateZ(25px) translateY(0) scale(1); }
+    }
+
+    @keyframes dragonBerserkShatter {
+      0% { transform: translateX(-50%) translateZ(40px) translateY(22px) scale(1.3, 0.7); }
+      25% { transform: translateX(-50%) translateZ(35px) translateY(-16px) scale(0.85, 1.2) rotate(-8deg); }
+      50% { transform: translateX(-50%) translateZ(45px) translateY(18px) scale(1.35, 0.65) rotate(8deg); }
+      75% { transform: translateX(-50%) translateZ(30px) translateY(-6px) scale(0.95, 1.05); }
+      100% { transform: translateX(-50%) translateZ(25px) translateY(0) scale(1); }
+    }
+
+    @keyframes dragonRoarFlame {
+      0% { transform: translateX(-50%) translateZ(25px) translateY(0) scale(1); }
+      20% { transform: translateX(-50%) translateZ(35px) translateY(-22px) rotate(-8deg) scale(1.15); }
+      50% { transform: translateX(-50%) translateZ(38px) translateY(-25px) rotate(6deg) scale(1.2); }
+      80% { transform: translateX(-50%) translateZ(30px) translateY(-10px) rotate(-2deg) scale(1.08); }
+      100% { transform: translateX(-50%) translateZ(25px) translateY(0) scale(1); }
+    }
+
+    /* 恶龙狂暴巨浪喷火吐息特效 */
+    .dragon-fire-breath {
+      position: absolute;
+      top: 48px;
+      left: 50%;
+      transform: translateX(-50%) scale(0);
+      width: 290px;
+      height: 180px;
+      pointer-events: none;
+      z-index: 18;
+      opacity: 0;
+      filter: drop-shadow(0 0 20px #ff3d00) drop-shadow(0 0 40px #ff9100);
+    }
+
+    .dragon-fire-breath.show {
+      animation: fireBlastErupt 1.15s cubic-bezier(0.1, 0.85, 0.25, 1) forwards;
+    }
+
+    @keyframes fireBlastErupt {
+      0% { transform: translateX(-50%) scale(0.15) translateY(15px); opacity: 0; }
+      18% { transform: translateX(-50%) scale(1.18) translateY(-6px); opacity: 1; }
+      55% { transform: translateX(-50%) scale(1.25) translateY(-12px); opacity: 0.95; }
+      80% { transform: translateX(-50%) scale(1.35) translateY(-18px); opacity: 0.7; }
+      100% { transform: translateX(-50%) scale(1.48) translateY(-28px); opacity: 0; }
+    }
+
+    /* ==================== 数学题目区域 ==================== */
+    .math-card {
+      background: var(--card-bg);
+      border-radius: 22px;
+      padding: 7px 14px 9px;
+      box-shadow: 0 14px 30px rgba(0,0,0,0.18), inset 0 2px 0 #fff;
+      backdrop-filter: blur(12px);
+      text-align: center;
+      margin: 3px 0;
+      border: 3px solid #ffffff;
+      transform: translateZ(30px);
+    }
+
+    .equation-display {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      font-size: 2rem;
+      font-weight: 900;
+      color: #2c3e50;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .num-part {
+      letter-spacing: 1px;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      transition: transform 0.2s;
+    }
+
+    .num-part.pop {
+      animation: numPop 0.3s ease-out;
+    }
+
+    @keyframes numPop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.15) rotate(-3deg); }
+      100% { transform: scale(1); }
+    }
+
+    .operator-part {
+      color: #e65100;
+      text-shadow: 0 2px 4px rgba(230, 81, 0, 0.2);
+    }
+
+    .answer-box {
+      min-width: 90px;
+      height: 46px;
+      background: #f1f8e9;
+      border: 3px dashed #8bc34a;
+      border-radius: 14px;
+      display: inline-flex;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 0 10px;
+      color: #2e7d32;
+      font-size: 2rem;
+      font-weight: 900;
+      position: relative;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.06);
+    }
+
+    .answer-box.active {
+      border-color: #ff9800;
+      background: #fff8e1;
+      box-shadow: 0 0 16px rgba(255, 152, 0, 0.45), inset 0 2px 4px rgba(0,0,0,0.05);
+      transform: scale(1.02);
+    }
+
+    .answer-box.correct {
+      background: #c8e6c9;
+      border-color: #4caf50;
+      border-style: solid;
+      transform: scale(1.08) translateZ(15px);
+      box-shadow: 0 8px 20px rgba(76, 175, 80, 0.4);
+    }
+
+    .answer-box.wrong {
+      background: #ffcdd2;
+      border-color: #f44336;
+      border-style: solid;
+      animation: wrongShake 0.4s ease-in-out;
+    }
+
+    @keyframes wrongShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-10px); }
+      50% { transform: translateX(10px); }
+      75% { transform: translateX(-6px); }
+    }
+
+    .cursor-blink {
+      display: inline-block;
+      width: 3px;
+      height: 28px;
+      background: #ff9800;
+      margin-right: 3px;
+      animation: cursorBlink 0.8s infinite;
+    }
+
+    @keyframes cursorBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    .digit-pop {
+      animation: digitPopIn 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      display: inline-block;
+    }
+
+    @keyframes digitPopIn {
+      0% { transform: scale(0) translateY(-10px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .tip-text {
+      font-size: 0.72rem;
+      color: #e65100;
+      font-weight: 700;
+      background: #fff3e0;
+      padding: 2px 8px;
+      border-radius: 8px;
+      display: inline-block;
+    }
+
+    /* ==================== 虚拟数字键盘 ==================== */
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 2px;
+      transform: translateZ(25px);
+    }
+
+    .key-btn {
+      background: linear-gradient(180deg, #ffffff 0%, #eceff1 100%);
+      border: 2px solid #ffffff;
+      border-radius: 16px;
+      height: clamp(36px, 5.8vh, 48px);
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: #37474f;
+      box-shadow: 0 5px 0 #b0bec5, 0 8px 14px rgba(0,0,0,0.12), inset 0 1px 0 #fff;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: all 0.08s ease;
+      touch-action: manipulation;
+      position: relative;
+    }
+
+    .key-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #b0bec5, 0 3px 6px rgba(0,0,0,0.15);
+      background: #cfd8dc;
+    }
+
+    .key-btn.action-clear {
+      background: linear-gradient(180deg, #ffebee 0%, #ffcdd2 100%);
+      color: #c62828;
+      font-size: 1rem;
+      box-shadow: 0 5px 0 #ef9a9a, 0 8px 14px rgba(244,67,54,0.15), inset 0 1px 0 #fff;
+    }
+
+    .key-btn.action-clear:active {
+      box-shadow: 0 1px 0 #ef9a9a;
+    }
+
+    .key-btn.action-backspace {
+      background: linear-gradient(180deg, #fff3e0 0%, #ffe0b2 100%);
+      color: #e65100;
+      font-size: 1.2rem;
+      box-shadow: 0 5px 0 #ffcc80, 0 8px 14px rgba(255,152,0,0.15), inset 0 1px 0 #fff;
+    }
+
+    .key-btn.action-backspace:active {
+      box-shadow: 0 1px 0 #ffcc80;
+    }
+
+    .key-btn.action-submit {
+      grid-column: span 3;
+      height: clamp(40px, 6.2vh, 50px);
+      background: linear-gradient(180deg, #4caf50 0%, #2e7d32 100%);
+      color: #fff;
+      font-size: 1.2rem;
+      box-shadow: 0 6px 0 #1b5e20, 0 10px 20px rgba(76,175,80,0.4), inset 0 1px 0 rgba(255,255,255,0.4);
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 2px solid #a5d6a7;
+    }
+
+    .key-btn.action-submit:active {
+      transform: translateY(5px);
+      box-shadow: 0 1px 0 #1b5e20, 0 3px 8px rgba(76,175,80,0.3);
+    }
+
+    /* 按键涟漪 */
+    .key-ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.6);
+      transform: scale(0);
+      animation: rippleEffect 0.4s ease-out;
+      pointer-events: none;
+    }
+
+    @keyframes rippleEffect {
+      to { transform: scale(4); opacity: 0; }
+    }
+
+    /* ==================== 键盘模式（隐藏数字键盘） ==================== */
+    .game-container.kb-mode .keypad-grid {
+      display: none;
+    }
+
+    .kb-hint {
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 2px solid #ffffff;
+      border-radius: 16px;
+      padding: 10px 14px;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08), inset 0 1px 0 #fff;
+      backdrop-filter: blur(6px);
+      transform: translateZ(25px);
+    }
+
+    .game-container.kb-mode .kb-hint {
+      display: flex;
+    }
+
+    .kb-hint-title {
+      font-weight: 900;
+      color: #1565c0;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .kb-hint-keys {
+      font-size: 0.8rem;
+      color: #546e7a;
+      font-weight: 700;
+      line-height: 1.9;
+    }
+
+    .kb-hint-keys b {
+      color: #e65100;
+      background: #fff3e0;
+      border-radius: 7px;
+      padding: 1px 7px;
+      border: 1.5px solid #ffcc80;
+      font-size: 0.85rem;
+      box-shadow: 0 2px 0 #ffcc80;
+    }
+
+    /* 物理按键按下时提示条闪光 */
+    .kb-hint.key-flash {
+      animation: kbFlash 0.16s ease-out;
+    }
+
+    @keyframes kbFlash {
+      50% { transform: translateZ(25px) scale(1.03); background: #fff8e1; }
+    }
+
+    /* 键盘模式下舞台进一步扩大 */
+    .game-container.kb-mode .mole-stage {
+      min-height: clamp(230px, 32vh, 310px);
+    }
+
+    /* ==================== 烟花画布与弹窗 ==================== */
+    #fireworksCanvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      pointer-events: none;
+      z-index: 99;
+      display: none;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(8px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+      padding: 20px;
+      perspective: 1000px;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+      animation: modalFadeIn 0.3s ease-out;
+    }
+
+    @keyframes modalFadeIn {
+      from { opacity: 0; transform: scale(0.85) rotateX(10deg); }
+      to { opacity: 1; transform: scale(1) rotateX(0deg); }
+    }
+
+    .modal-card {
+      background: linear-gradient(180deg, #ffffff 0%, #fff8e1 100%);
+      border-radius: 32px;
+      padding: 24px 20px 20px;
+      width: 100%;
+      max-width: 390px;
+      text-align: center;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.4), inset 0 2px 0 #fff;
+      position: relative;
+      border: 5px solid #ffca28;
+      transform: translateZ(50px);
+    }
+
+    .modal-trophy {
+      font-size: 4rem;
+      margin-bottom: 4px;
+      animation: trophyBounce 1s infinite alternate ease-in-out;
+      filter: drop-shadow(0 10px 15px rgba(255, 193, 7, 0.5));
+    }
+
+    @keyframes trophyBounce {
+      from { transform: translateY(0) rotate(-6deg); }
+      to { transform: translateY(-12px) rotate(6deg); }
+    }
+
+    .modal-title {
+      font-size: 1.7rem;
+      font-weight: 900;
+      color: #d84315;
+      margin-bottom: 4px;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .modal-stars {
+      font-size: 2.2rem;
+      color: #ffb300;
+      margin-bottom: 8px;
+      letter-spacing: 4px;
+      filter: drop-shadow(0 4px 6px rgba(255, 179, 0, 0.4));
+    }
+
+    .modal-stats {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 10px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+      line-height: 1.7;
+      color: #555;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05), inset 0 1px 2px rgba(0,0,0,0.04);
+      border: 1.5px solid #ffe082;
+    }
+
+    .modal-stats strong {
+      color: #2e7d32;
+      font-size: 1.05rem;
+    }
+
+    .modal-encourage {
+      background: linear-gradient(135deg, #fff3e0, #ffe0b2);
+      border-radius: 14px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #e65100;
+      border: 2px dashed #ffcc80;
+    }
+
+    .modal-btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #ff9800 0%, #e65100 100%);
+      color: #fff;
+      font-size: 1.2rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #bf360c, 0 10px 20px rgba(230,81,0,0.4), inset 0 1px 0 rgba(255,255,255,0.4);
+      transition: all 0.1s ease;
+      border: 2px solid #ffcc80;
+    }
+
+    .modal-btn:active {
+      transform: translateY(5px);
+      box-shadow: 0 1px 0 #bf360c;
+    }
+
+    /* 成就弹出通知 */
+    .achievement-toast {
+      position: fixed;
+      top: 15%;
+      left: 50%;
+      transform: translateX(-50%) translateY(-30px) scale(0);
+      background: linear-gradient(135deg, #ff6f00, #ffab00);
+      color: white;
+      padding: 10px 20px;
+      border-radius: 20px;
+      font-size: 0.95rem;
+      font-weight: 900;
+      box-shadow: 0 8px 25px rgba(255, 111, 0, 0.5);
+      z-index: 95;
+      opacity: 0;
+      pointer-events: none;
+      border: 3px solid #fff;
+      white-space: nowrap;
+    }
+
+    .achievement-toast.show {
+      animation: toastSlide 2.5s ease-out forwards;
+    }
+
+    @keyframes toastSlide {
+      0% { transform: translateX(-50%) translateY(-30px) scale(0); opacity: 0; }
+      15% { transform: translateX(-50%) translateY(0) scale(1.1); opacity: 1; }
+      25% { transform: translateX(-50%) translateY(0) scale(1); opacity: 1; }
+      80% { transform: translateX(-50%) translateY(0) scale(1); opacity: 1; }
+      100% { transform: translateX(-50%) translateY(-20px) scale(0.9); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 动态天空背景 -->
+  <div class="sky-layer">
+    <div class="sun"></div>
+    <div class="moon"></div>
+    <div class="night-stars"></div>
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="cloud cloud-3"></div>
+    <div class="butterfly butterfly-1">🦋</div>
+    <div class="butterfly butterfly-2">🦋</div>
+    <svg class="hills" viewBox="0 0 400 120" preserveAspectRatio="none">
+      <path d="M0,120 L0,80 Q50,50 100,70 T200,60 T300,75 T400,55 L400,120 Z" fill="#2e7d32" opacity="0.5"/>
+      <path d="M0,120 L0,90 Q60,70 120,85 T240,75 T360,90 T400,80 L400,120 Z" fill="#388e3c" opacity="0.4"/>
+    </svg>
+
+    <!-- 恶龙模式：夜空火山群 + 岩浆流 + 城堡剪影 -->
+    <svg class="volcano-scene" viewBox="0 0 400 120" preserveAspectRatio="none">
+      <!-- 远处黑紫色山脉 -->
+      <path d="M0,120 L0,76 Q40,56 80,68 L120,62 Q160,48 200,62 L245,56 Q285,46 325,60 L365,54 Q382,60 400,52 L400,120 Z" fill="#1a1489" opacity="0.65"/>
+      <!-- 火山主体 -->
+      <path d="M105,120 L158,20 L174,20 L228,120 Z" fill="#28176e"/>
+      <!-- 火山口熔岩光晕（呼吸闪烁） -->
+      <ellipse class="volcano-glow" cx="166" cy="20" rx="30" ry="11" fill="#ff6d00"/>
+      <ellipse cx="166" cy="20" rx="14" ry="5" fill="#ffd180"/>
+      <!-- 岩浆流沿山坡蜿蜒而下 -->
+      <path d="M163,20 Q156,46 148,68 Q143,90 138,120 L150,120 Q156,88 166,58 Q174,38 172,20 Z" fill="#ff3d00" opacity="0.85"/>
+      <path d="M170,20 Q178,50 184,76 Q188,96 192,120 L200,120 Q194,92 186,64 Q180,40 176,20 Z" fill="#ff6d00" opacity="0.6"/>
+      <!-- 峡谷间的城堡剪影 -->
+      <g fill="#140f52">
+        <polygon points="292,120 292,66 298,66 298,52 304,66 304,120"/>
+        <rect x="304" y="72" width="34" height="48"/>
+        <polygon points="304,72 312,46 320,72"/>
+        <polygon points="322,72 330,46 338,72"/>
+        <rect x="338" y="66" width="10" height="54"/>
+        <polygon points="338,66 343,48 348,66"/>
+      </g>
+      <!-- 城堡窗户暖光 -->
+      <rect x="312" y="80" width="4" height="6" fill="#ffd54f" opacity="0.9"/>
+      <rect x="326" y="80" width="4" height="6" fill="#ffd54f" opacity="0.9"/>
+      <rect x="296" y="76" width="3" height="5" fill="#ffd54f" opacity="0.8"/>
+    </svg>
+  </div>
+
+  <!-- 漫画暴击速度线 -->
+  <div class="speed-lines" id="speedLines"></div>
+
+  <!-- 全屏物理烟花画布 -->
+  <canvas id="fireworksCanvas"></canvas>
+
+  <!-- 成就通知 -->
+  <div class="achievement-toast" id="achievementToast">🏆 成就解锁！</div>
+
+  <div class="game-container" id="gameRoot">
+
+    <!-- 顶部状态栏 -->
+    <header class="header-bar">
+      <div class="title-badge">
+        <span id="titleEmoji">🔨</span>
+        <span id="titleText">数学打地鼠</span>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="keyboardToggleBtn" title="键盘模式开关（隐藏数字键盘，用实体键盘输入）">⌨️</button>
+        <button class="icon-btn" id="musicToggleBtn" title="背景音乐开关">🎵</button>
+        <button class="icon-btn" id="audioToggleBtn" title="音效开关">🔊</button>
+        <button class="icon-btn" id="restartBtn" title="重新开始本关">🔄</button>
+      </div>
+    </header>
+
+    <!-- 运算类型与难度选择区（可折叠菜单，默认收起） -->
+    <section class="control-panel collapsed" id="controlPanel">
+      <button class="settings-toggle" id="settingsToggle">
+        <span class="settings-summary" id="settingsSummary">⚙️ 加减法 · 30以内</span>
+        <span class="chevron">▾</span>
+      </button>
+      <div class="settings-body">
+        <div class="pill-group" id="charSelector">
+          <button class="pill-btn active" data-char="mole">🐹 地鼠</button>
+          <button class="pill-btn" data-char="monster">🐲 恶龙</button>
+        </div>
+        <div class="pill-group" id="opSelector">
+          <button class="pill-btn op-active" data-op="addsub">➕➖ 加减法</button>
+          <button class="pill-btn" data-op="muldiv">✖️➗ 乘除法</button>
+          <button class="pill-btn" data-op="all">✨ 四则混合</button>
+        </div>
+        <div class="pill-group" id="diffSelector">
+          <button class="pill-btn active" data-diff="30">30以内</button>
+          <button class="pill-btn" data-diff="100">100以内</button>
+          <button class="pill-btn" data-diff="1000">1000以内</button>
+          <button class="pill-btn" data-diff="10000">万以内</button>
+        </div>
+        <div class="pill-group" id="dirSelector">
+          <button class="pill-btn active" data-dir="rtl">↩️ 从右到左（先个位）</button>
+          <button class="pill-btn" data-dir="ltr">↪️ 从左到右（先高位）</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 合并一体化状态与进度条 -->
+    <div class="merged-status-bar" id="statusBar">
+      <div class="status-left">
+        <span class="progress-label">🎯</span>
+        <span class="accuracy-text" id="accuracyText">1/10</span>
+      </div>
+
+      <div class="status-center">
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="progress-dots" id="progressDots"></div>
+      </div>
+
+      <div class="status-right">
+        <div class="speed-badge" id="speedBadge">⚡ 准备...</div>
+        <div class="combo-badge" id="comboBadge">🔥 COMBO x2</div>
+        <div class="lives-info" id="livesDisplay">
+          <span>❤️</span><span>❤️</span><span>❤️</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 打地鼠舞台 -->
+    <main class="mole-stage">
+      <div class="bang-fx" id="bangFx">💥 BANG!</div>
+      <div class="praise-bubble" id="praiseBubble">太棒了！</div>
+      <div class="taunt-bubble" id="tauntBubble">💭 算不出来了吧~ 😜</div>
+      <div class="coin-fountain" id="coinFountain"></div>
+
+      <!-- 斩击裂空光刃特效 -->
+      <div class="slash-arc" id="slashArc">
+        <svg viewBox="0 0 260 180" width="100%" height="100%">
+          <defs>
+            <linearGradient id="slashFireGrad" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="25%" stop-color="#ffff00"/>
+              <stop offset="60%" stop-color="#ff9100"/>
+              <stop offset="85%" stop-color="#ff1744"/>
+              <stop offset="100%" stop-color="transparent"/>
+            </linearGradient>
+            <linearGradient id="slashThunderGrad" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="25%" stop-color="#e0f7fa"/>
+              <stop offset="55%" stop-color="#00e5ff"/>
+              <stop offset="85%" stop-color="#2979ff"/>
+              <stop offset="100%" stop-color="transparent"/>
+            </linearGradient>
+          </defs>
+          <path id="slashPath" d="M 12 165 Q 130 35 248 15 Q 160 100 28 172 Z" fill="url(#slashFireGrad)"/>
+          <path d="M 28 150 Q 130 50 230 30" stroke="#ffffff" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.9"/>
+        </svg>
+      </div>
+
+      <!-- 同心能量扩散震波 -->
+      <div class="shockwave-ring" id="shockwaveRing"></div>
+
+      <!-- 进退位竖式演示 -->
+      <div class="column-demo" id="columnDemo">
+        <button class="cd-close" id="cdClose">✕</button>
+        <div class="cd-title" id="cdTitle">💡 竖式演示</div>
+        <div class="cd-board" id="cdBoard"></div>
+        <div class="cd-bubble" id="cdBubble">看我一步一步算给你看~</div>
+      </div>
+
+      <!-- 3D 黄金重锤 / 恶龙三阶神兵容器 -->
+      <div class="hammer-wrapper" id="hammerWrapper">
+        <!-- 默认地鼠模式：3D 黄金战锤 -->
+        <svg id="hammerSvg" viewBox="0 0 130 130" width="100%" height="100%">
+          <defs>
+            <linearGradient id="goldHead" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fff59d" />
+              <stop offset="30%" stop-color="#fbc02d" />
+              <stop offset="70%" stop-color="#f57f17" />
+              <stop offset="100%" stop-color="#ff6f00" />
+            </linearGradient>
+            <linearGradient id="woodHandle" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#8d6e63" />
+              <stop offset="50%" stop-color="#d7ccc8" />
+              <stop offset="100%" stop-color="#4e342e" />
+            </linearGradient>
+            <linearGradient id="metalRim" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="100%" stop-color="#90a4ae" />
+            </linearGradient>
+            <linearGradient id="fireFlame" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0%" stop-color="#ff1744" />
+              <stop offset="60%" stop-color="#ff9100" />
+              <stop offset="100%" stop-color="#ffff00" />
+            </linearGradient>
+          </defs>
+          <polygon points="56,120 48,132 58,126 64,136 70,126 80,132 72,120" fill="url(#fireFlame)" />
+          <rect x="56" y="40" width="16" height="80" rx="8" fill="url(#woodHandle)" stroke="#3e2723" stroke-width="3" />
+          <rect x="53" y="90" width="22" height="6" rx="3" fill="#ffb300" stroke="#3e2723" stroke-width="2" />
+          <rect x="53" y="102" width="22" height="6" rx="3" fill="#ffb300" stroke="#3e2723" stroke-width="2" />
+          <rect x="20" y="12" width="88" height="36" rx="10" fill="url(#goldHead)" stroke="#d84315" stroke-width="4" />
+          <rect x="12" y="16" width="12" height="28" rx="4" fill="url(#metalRim)" stroke="#263238" stroke-width="2.5" />
+          <rect x="104" y="16" width="12" height="28" rx="4" fill="url(#metalRim)" stroke="#263238" stroke-width="2.5" />
+          <line x1="28" y1="17" x2="100" y2="17" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.95" />
+          <polygon points="64,18 67,27 76,28 69,34 71,43 64,38 57,43 59,34 52,28 61,27" fill="#ffffff" stroke="#e65100" stroke-width="1.5" />
+        </svg>
+
+        <!-- 恶龙神兵·一阶：烈焰斩龙大剑 (0~2连击) -->
+        <svg id="swordTier1" viewBox="0 0 130 130" width="100%" height="100%" style="display: none;">
+          <defs>
+            <linearGradient id="flameBlade" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fff9c4" />
+              <stop offset="25%" stop-color="#ffb74d" />
+              <stop offset="65%" stop-color="#f4511e" />
+              <stop offset="100%" stop-color="#bf360c" />
+            </linearGradient>
+            <linearGradient id="obsidianGuard" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#455a64" />
+              <stop offset="50%" stop-color="#263238" />
+              <stop offset="100%" stop-color="#102027" />
+            </linearGradient>
+          </defs>
+          <!-- 剑气火焰 -->
+          <path d="M 65 0 Q 56 16 60 30 Q 65 14 70 30 Q 74 16 65 0 Z" fill="#ff9100" opacity="0.85"/>
+          <!-- 剑身 -->
+          <polygon points="65,4 78,22 75,76 55,76 52,22" fill="url(#flameBlade)" stroke="#bf360c" stroke-width="2.5"/>
+          <line x1="65" y1="10" x2="65" y2="74" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.9"/>
+          <!-- 熔岩符文 -->
+          <polygon points="65,24 69,30 65,36 61,30" fill="#ffff00"/>
+          <polygon points="65,42 69,48 65,54 61,48" fill="#ffff00"/>
+          <polygon points="65,60 69,66 65,72 61,66" fill="#ffff00"/>
+          <!-- 霸气双角倒钩护手 -->
+          <path d="M 32 74 Q 65 62 98 74 L 95 86 Q 65 76 35 86 Z" fill="url(#obsidianGuard)" stroke="#ff6d00" stroke-width="3" stroke-linejoin="round"/>
+          <circle cx="34" cy="78" r="4" fill="#ff3d00"/>
+          <circle cx="96" cy="78" r="4" fill="#ff3d00"/>
+          <!-- 剑柄与柄尾 -->
+          <rect x="57" y="86" width="16" height="28" rx="4" fill="#212121" stroke="#37474f" stroke-width="2"/>
+          <line x1="57" y1="94" x2="73" y2="92" stroke="#ff9100" stroke-width="2.5"/>
+          <line x1="57" y1="102" x2="73" y2="100" stroke="#ff9100" stroke-width="2.5"/>
+          <circle cx="65" cy="120" r="9" fill="url(#obsidianGuard)" stroke="#ff6d00" stroke-width="2.5"/>
+          <polygon points="65,114 69,120 65,126 61,120" fill="#ff1744"/>
+        </svg>
+
+        <!-- 恶龙神兵·二阶：雷霆破灭巨戟 (3~4连击) -->
+        <svg id="swordTier2" viewBox="0 0 130 130" width="100%" height="100%" style="display: none;">
+          <defs>
+            <linearGradient id="thunderBlade" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="30%" stop-color="#b2ebf2" />
+              <stop offset="65%" stop-color="#00e5ff" />
+              <stop offset="100%" stop-color="#0091ea" />
+            </linearGradient>
+            <linearGradient id="titaniumGuard" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#eceff1" />
+              <stop offset="50%" stop-color="#78909c" />
+              <stop offset="100%" stop-color="#37474f" />
+            </linearGradient>
+          </defs>
+          <!-- 雷电电弧光焰 -->
+          <path d="M 65 0 L 58 18 L 68 20 L 61 36 L 72 38 L 65 52" stroke="#00e5ff" stroke-width="2.5" fill="none" opacity="0.95"/>
+          <!-- 主戟尖 -->
+          <polygon points="65,2 75,20 72,74 58,74 55,20" fill="url(#thunderBlade)" stroke="#0091ea" stroke-width="2.5"/>
+          <!-- 左右副戟刃 -->
+          <path d="M 46 72 Q 40 44 48 24 Q 56 46 56 72 Z" fill="url(#thunderBlade)" stroke="#0091ea" stroke-width="2"/>
+          <path d="M 84 72 Q 90 44 82 24 Q 74 46 74 72 Z" fill="url(#thunderBlade)" stroke="#0091ea" stroke-width="2"/>
+          <!-- 核心雷霆能量晶核 -->
+          <path d="M 28 72 Q 65 58 102 72 L 98 86 Q 65 74 32 86 Z" fill="url(#titaniumGuard)" stroke="#00e5ff" stroke-width="3"/>
+          <polygon points="65,66 73,74 65,82 57,74" fill="#00e5ff" stroke="#ffffff" stroke-width="2"/>
+          <!-- 戟柄与雷霆符文 -->
+          <rect x="58" y="86" width="14" height="30" rx="3" fill="#263238" stroke="#00e5ff" stroke-width="2"/>
+          <circle cx="65" cy="121" r="8" fill="url(#titaniumGuard)" stroke="#00e5ff" stroke-width="2.5"/>
+          <polygon points="65,116 69,121 65,126 61,121" fill="#00e5ff"/>
+        </svg>
+
+        <!-- 恶龙神兵·三阶：灭世炽阳·神罚巨刃 (5+连击 / SSS) -->
+        <svg id="swordTier3" viewBox="0 0 130 130" width="100%" height="100%" style="display: none;">
+          <defs>
+            <linearGradient id="godBlade" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="25%" stop-color="#fff59d" />
+              <stop offset="50%" stop-color="#ffea00" />
+              <stop offset="80%" stop-color="#ff6d00" />
+              <stop offset="100%" stop-color="#d500f9" />
+            </linearGradient>
+            <linearGradient id="divineWings" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#ffd54f" />
+              <stop offset="50%" stop-color="#ff6f00" />
+              <stop offset="100%" stop-color="#aa00ff" />
+            </linearGradient>
+          </defs>
+          <!-- 炽阳神圣光翼 (护手展开翅膀) -->
+          <path d="M 65 74 Q 20 40 12 18 Q 30 38 48 56 Q 44 68 65 74 Z" fill="url(#divineWings)" stroke="#ffd54f" stroke-width="2.5" opacity="0.95"/>
+          <path d="M 65 74 Q 110 40 118 18 Q 100 38 82 56 Q 86 68 65 74 Z" fill="url(#divineWings)" stroke="#ffd54f" stroke-width="2.5" opacity="0.95"/>
+          <!-- 悬浮神圣能量环 -->
+          <ellipse cx="65" cy="44" rx="26" ry="38" fill="none" stroke="#ffd600" stroke-width="2.5" stroke-dasharray="8,5" opacity="0.85"/>
+          <!-- 极光巨刃剑身 -->
+          <polygon points="65,0 80,18 76,74 54,74 50,18" fill="url(#godBlade)" stroke="#ffffff" stroke-width="3"/>
+          <line x1="65" y1="6" x2="65" y2="72" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+          <!-- 等离子神圣核心 -->
+          <circle cx="65" cy="74" r="9" fill="#ffff00" stroke="#d500f9" stroke-width="2.5"/>
+          <polygon points="65,68 70,74 65,80 60,74" fill="#d500f9"/>
+          <!-- 握柄与神圣圣印 -->
+          <rect x="58" y="83" width="14" height="32" rx="4" fill="#311b92" stroke="#ffd700" stroke-width="2.5"/>
+          <circle cx="65" cy="121" r="9" fill="url(#divineWings)" stroke="#ffff00" stroke-width="3"/>
+          <polygon points="65,115 69,121 65,127 61,121" fill="#ffff00"/>
+        </svg>
+      </div>
+
+      <!-- 地洞与草丛容器 -->
+      <div class="hole-wrapper">
+        <div class="hole-rim"></div>
+
+        <!-- 恶龙模式：岩浆湖（替代地鼠洞口） -->
+        <svg class="lava-crater" viewBox="0 0 244 66" width="100%" height="100%">
+          <defs>
+            <radialGradient id="lavaPool" cx="50%" cy="45%" r="62%">
+              <stop offset="0%" stop-color="#fff3e0"/>
+              <stop offset="28%" stop-color="#ff9100"/>
+              <stop offset="68%" stop-color="#e53935"/>
+              <stop offset="100%" stop-color="#7f0000"/>
+            </radialGradient>
+          </defs>
+          <!-- 湖岸焦黑岩缘 -->
+          <ellipse cx="122" cy="33" rx="119" ry="31" fill="#26140c"/>
+          <!-- 岩浆湖面 -->
+          <ellipse cx="122" cy="33" rx="108" ry="25" fill="url(#lavaPool)"/>
+          <!-- 翻涌的高亮岩浆（脉动） -->
+          <g class="lava-pulse">
+            <ellipse cx="72" cy="31" rx="27" ry="7" fill="#ffea00" opacity="0.85"/>
+            <ellipse cx="162" cy="35" rx="21" ry="6" fill="#ffea00" opacity="0.7"/>
+            <circle cx="122" cy="29" r="6" fill="#fff59d" opacity="0.9"/>
+            <circle cx="98" cy="38" r="4" fill="#ffe082" opacity="0.8"/>
+            <circle cx="146" cy="27" r="3.5" fill="#fff59d" opacity="0.85"/>
+          </g>
+          <!-- 岩浆裂纹 -->
+          <path d="M 34 40 Q 48 34 60 38" stroke="#4e342e" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.7"/>
+          <path d="M 186 30 Q 198 36 210 33" stroke="#4e342e" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.7"/>
+        </svg>
+
+        <!-- 地鼠角色 3D 模型（内层 mole-3d-body 负责 Y 轴摆动 + 视角跟随） -->
+        <div class="mole-character idle-taunt" id="moleCharacter">
+          <div class="mole-3d-body" id="mole3dBody">
+          <div class="dizzy-stars" id="dizzyStars">
+            <svg viewBox="0 0 115 44" width="100%" height="100%">
+              <circle cx="20" cy="18" r="9" fill="#ffd600" stroke="#ff6f00" stroke-width="1.5" />
+              <polygon points="12,18 5,20 12,23" fill="#ff3d00" />
+              <circle cx="23" cy="15" r="2" fill="#000" />
+              <polygon points="58,6 61,14 69,15 63,20 65,28 58,23 51,28 53,20 47,15 55,14" fill="#ffea00" stroke="#ff6f00" stroke-width="1.5" />
+              <circle cx="95" cy="18" r="9" fill="#ffd600" stroke="#ff6f00" stroke-width="1.5" />
+              <polygon points="103,18 110,20 103,23" fill="#ff3d00" />
+              <circle cx="92" cy="15" r="2" fill="#000" />
+            </svg>
+          </div>
+
+          <div class="sweat-drop" id="sweatDrop">
+            <svg viewBox="0 0 24 24" width="100%" height="100%">
+              <path d="M12 2 C12 2, 4 12, 4 16 C4 20.4, 7.6 24, 12 24 C16.4 24, 20 20.4, 20 16 C20 12, 12 2, 12 2 Z" fill="#29b6f6" stroke="#01579b" stroke-width="1.5" />
+            </svg>
+          </div>
+
+          <svg id="moleSvg" viewBox="0 0 135 152" width="100%" height="100%">
+            <defs>
+              <radialGradient id="moleSkin3D" cx="50%" cy="40%" r="60%">
+                <stop offset="0%" stop-color="#b26a3c" />
+                <stop offset="65%" stop-color="#7a4120" />
+                <stop offset="100%" stop-color="#4e260e" />
+              </radialGradient>
+              <radialGradient id="moleBelly3D" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ffe0b2" />
+                <stop offset="80%" stop-color="#ffb74d" />
+                <stop offset="100%" stop-color="#f57c00" />
+              </radialGradient>
+            </defs>
+
+            <!-- 地面接触阴影（3D 落地感） -->
+            <ellipse cx="67" cy="147" rx="48" ry="4.5" fill="#000" opacity="0.3" />
+
+            <!-- 耳朵后侧投影（体积感） -->
+            <ellipse cx="34" cy="47" rx="14" ry="12" fill="#2e1608" opacity="0.6" />
+            <ellipse cx="100" cy="47" rx="14" ry="12" fill="#2e1608" opacity="0.6" />
+
+            <!-- 耳朵 -->
+            <ellipse cx="28" cy="42" rx="15" ry="13" fill="#5d2f16" />
+            <ellipse cx="28" cy="42" rx="10" ry="8" fill="#ffab91" />
+            <ellipse cx="106" cy="42" rx="15" ry="13" fill="#5d2f16" />
+            <ellipse cx="106" cy="42" rx="10" ry="8" fill="#ffab91" />
+
+            <!-- 身体与大脑袋 -->
+            <path d="M 22 135 C 18 70, 30 25, 67 25 C 104 25, 116 70, 112 135 Z" fill="url(#moleSkin3D)" />
+
+            <!-- 立体轮廓光（左侧受光 / 右侧背光） -->
+            <path d="M 30 55 C 25 85, 26 112, 30 128" stroke="#d2925f" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.5" />
+            <path d="M 98 32 C 108 42, 113 64, 113 90" stroke="#3e230d" stroke-width="7" stroke-linecap="round" fill="none" opacity="0.45" />
+
+            <ellipse cx="67" cy="102" rx="36" ry="30" fill="url(#moleBelly3D)" />
+
+            <!-- 腮红 -->
+            <circle cx="36" cy="74" r="10" fill="#ff8a80" opacity="0.75" />
+            <circle cx="98" cy="74" r="10" fill="#ff8a80" opacity="0.75" />
+
+            <!-- 眉毛 -->
+            <g id="moleEyebrows">
+              <path id="browLeft" d="M 38 42 Q 46 37 54 43" stroke="#3e2723" stroke-width="4" stroke-linecap="round" fill="none" />
+              <path id="browRight" d="M 80 47 Q 88 42 96 46" stroke="#3e2723" stroke-width="4" stroke-linecap="round" fill="none" />
+            </g>
+
+            <!-- 眼睛组：挑衅 -->
+            <g id="moleEyesTaunting" class="eye-blink">
+              <ellipse cx="46" cy="58" rx="8" ry="9" fill="#212121" />
+              <circle cx="44" cy="54" r="3" fill="#fff" />
+              <ellipse cx="88" cy="58" rx="8" ry="9" fill="#212121" />
+              <circle cx="86" cy="54" r="3" fill="#fff" />
+            </g>
+
+            <!-- 眼睛组：紧张 -->
+            <g id="moleEyesNervous" style="display: none;">
+              <ellipse cx="46" cy="57" rx="10" ry="12" fill="#fff" stroke="#212121" stroke-width="3" />
+              <circle cx="46" cy="57" r="4.5" fill="#212121" />
+              <ellipse cx="88" cy="57" rx="10" ry="12" fill="#fff" stroke="#212121" stroke-width="3" />
+              <circle cx="88" cy="57" r="4.5" fill="#212121" />
+            </g>
+
+            <!-- 眼睛组：被砸 -->
+            <g id="moleEyesHit" style="display: none;">
+              <path d="M 38 58 Q 46 48 54 58 Q 46 68 40 58" stroke="#212121" stroke-width="4" fill="none" />
+              <path d="M 80 58 Q 88 48 96 58 Q 88 68 82 58" stroke="#212121" stroke-width="4" fill="none" />
+            </g>
+
+            <!-- 眼睛组：嘲笑 -->
+            <g id="moleEyesTauntWrong" style="display: none;">
+              <path d="M 38 58 Q 46 50 54 58" stroke="#212121" stroke-width="4.5" stroke-linecap="round" fill="none" />
+              <ellipse cx="88" cy="58" rx="11" ry="12" fill="#212121" />
+              <circle cx="85" cy="54" r="4.5" fill="#fff" />
+            </g>
+
+            <!-- 鼻子 -->
+            <ellipse cx="67" cy="69" rx="11" ry="8" fill="#d84315" />
+            <ellipse cx="65" cy="67" rx="4" ry="2.5" fill="#ffccbc" />
+
+            <!-- 嘴巴组 -->
+            <g id="moleMouthSmirk">
+              <path d="M 58 77 Q 67 86 78 76" stroke="#3e2723" stroke-width="3.5" fill="none" stroke-linecap="round" />
+              <rect x="64" y="77" width="6" height="5" rx="1.5" fill="#fff" stroke="#3e2723" stroke-width="1.2" />
+            </g>
+            <g id="moleMouthO" style="display: none;">
+              <ellipse cx="67" cy="80" rx="5" ry="6" fill="#3e2723" />
+            </g>
+            <g id="moleMouthHit" style="display: none;">
+              <path d="M 54 84 Q 67 73 80 84" stroke="#3e2723" stroke-width="4" fill="none" stroke-linecap="round" />
+            </g>
+            <g id="moleMouthTauntWrong" style="display: none;">
+              <path d="M 54 76 Q 67 82 80 76" stroke="#3e2723" stroke-width="3.5" fill="none" stroke-linecap="round" />
+              <path d="M 58 78 C 55 104, 79 104, 76 78 Z" fill="#ff1744" stroke="#c2185b" stroke-width="3" />
+              <line x1="67" y1="79" x2="67" y2="95" stroke="#d50000" stroke-width="2.5" />
+            </g>
+
+            <!-- 胡须 -->
+            <line x1="18" y1="67" x2="38" y2="70" stroke="#3e2723" stroke-width="2.5" stroke-linecap="round" />
+            <line x1="20" y1="76" x2="37" y2="75" stroke="#3e2723" stroke-width="2.5" stroke-linecap="round" />
+            <line x1="116" y1="67" x2="96" y2="70" stroke="#3e2723" stroke-width="2.5" stroke-linecap="round" />
+            <line x1="114" y1="76" x2="97" y2="75" stroke="#3e2723" stroke-width="2.5" stroke-linecap="round" />
+
+            <!-- 挑衅招手小爪子 -->
+            <g id="moleHandsTaunt">
+              <ellipse cx="32" cy="116" rx="11" ry="9" fill="#ffab91" stroke="#5d2f16" stroke-width="2.5" />
+              <ellipse cx="102" cy="116" rx="11" ry="9" fill="#ffab91" stroke="#5d2f16" stroke-width="2.5" />
+            </g>
+          </svg>
+          </div><!-- /mole-3d-body -->
+        </div>
+
+        <div class="dirt-mound"></div>
+
+        <!-- 洞口前草丛 -->
+        <svg class="grass-front" viewBox="0 0 260 40">
+          <path d="M 10 40 Q 25 10 40 40 Q 55 5 70 40 Q 95 12 120 40 Q 155 5 190 40 Q 220 10 240 40 Q 255 18 260 40 Z" fill="#558b2f" />
+          <path d="M 20 40 Q 32 18 45 40 Q 80 14 105 40 Q 135 10 165 40 Q 195 16 230 40 Z" fill="#7cb342" />
+        </svg>
+      </div>
+
+      <!-- ==================== 恶龙模式专属：黑曜石熔岩战台 ==================== -->
+      <div class="dragon-altar" id="dragonAltar">
+        <svg viewBox="0 0 340 85" width="100%" height="100%">
+          <defs>
+            <linearGradient id="altarBody" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#37474f"/>
+              <stop offset="40%" stop-color="#21272b"/>
+              <stop offset="100%" stop-color="#101518"/>
+            </linearGradient>
+            <linearGradient id="altarMagmaPool" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffff00"/>
+              <stop offset="35%" stop-color="#ff9100"/>
+              <stop offset="70%" stop-color="#d50000"/>
+              <stop offset="100%" stop-color="transparent"/>
+            </linearGradient>
+          </defs>
+          <!-- 台底炽热熔岩辉光 -->
+          <ellipse cx="170" cy="72" rx="155" ry="12" fill="url(#altarMagmaPool)" opacity="0.85"/>
+          <!-- 悬浮黑曜石祭坛梯形台身 -->
+          <polygon points="45,22 295,22 330,72 10,72" fill="url(#altarBody)" stroke="#ff6d00" stroke-width="2.5"/>
+          <!-- 顶部站立石台面 -->
+          <polygon points="48,25 292,25 282,38 58,38" fill="#455a64" opacity="0.75"/>
+          <!-- 熔岩符文裂纹 -->
+          <path d="M 65 48 L 105 32 L 150 44 L 170 30 L 190 44 L 235 32 L 275 48" stroke="#ff9100" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          <path d="M 125 44 L 132 64" stroke="#ff3d00" stroke-width="2.5" fill="none"/>
+          <path d="M 215 44 L 208 64" stroke="#ff3d00" stroke-width="2.5" fill="none"/>
+          <!-- 台侧熔岩滴落 -->
+          <path d="M 85 72 Q 90 84 85 84 Q 80 84 85 72 Z" fill="#ff9100"/>
+          <path d="M 255 72 Q 260 84 255 84 Q 250 84 255 72 Z" fill="#ff9100"/>
+        </svg>
+      </div>
+
+      <!-- ==================== 恶龙全躯 BOSS 站立容器 ==================== -->
+      <div class="dragon-boss-wrapper idle-taunt" id="dragonBossWrapper">
+        <svg id="monsterSvg" viewBox="0 0 200 200" width="100%" height="100%">
+          <defs>
+            <radialGradient id="obsidianSkin" cx="50%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#37474f" />
+              <stop offset="40%" stop-color="#263238" />
+              <stop offset="80%" stop-color="#182126" />
+              <stop offset="100%" stop-color="#0a0e10" />
+            </radialGradient>
+            <radialGradient id="magmaChest" cx="50%" cy="45%" r="60%">
+              <stop offset="0%" stop-color="#ffff00" />
+              <stop offset="25%" stop-color="#ff9100" />
+              <stop offset="65%" stop-color="#d50000" />
+              <stop offset="100%" stop-color="#4a0000" />
+            </radialGradient>
+            <linearGradient id="dragonHornGrad" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0%" stop-color="#d50000" />
+              <stop offset="40%" stop-color="#ff6d00" />
+              <stop offset="75%" stop-color="#ffe57f" />
+              <stop offset="100%" stop-color="#ffffff" />
+            </linearGradient>
+            <linearGradient id="dragonWingGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#d50000" />
+              <stop offset="50%" stop-color="#4a0000" />
+              <stop offset="100%" stop-color="#1a0000" />
+            </linearGradient>
+          </defs>
+
+          <!-- 战台接触重型投影 -->
+          <ellipse cx="100" cy="192" rx="75" ry="8" fill="#000" opacity="0.6" />
+
+          <!-- 霸气甩动的龙尾（带三叉倒刺） -->
+          <path d="M 130 160 Q 185 150 195 110 Q 196 85 180 72" stroke="#182126" stroke-width="14" fill="none" stroke-linecap="round" />
+          <path d="M 130 160 Q 185 150 195 110 Q 196 85 180 72" stroke="#ff3d00" stroke-width="3" fill="none" opacity="0.75" />
+          <polygon points="180,72 198,54 180,58" fill="url(#dragonHornGrad)" stroke="#ff6d00" stroke-width="1.5" />
+          <polygon points="180,72 200,80 186,84" fill="url(#dragonHornGrad)" stroke="#ff6d00" stroke-width="1.5" />
+
+          <!-- 巨大张开的恶魔骨翼（身后两侧） -->
+          <g id="dragonWings">
+            <!-- 左翼 -->
+            <path d="M 55 90 Q 5 60 12 18 Q 32 38 45 30 Q 36 65 60 80 Z" fill="url(#dragonWingGrad)" stroke="#ff6d00" stroke-width="2.5" stroke-linejoin="round" />
+            <line x1="12" y1="18" x2="48" y2="80" stroke="#ff9100" stroke-width="2" opacity="0.8" />
+            <!-- 右翼 -->
+            <path d="M 145 90 Q 195 60 188 18 Q 168 38 155 30 Q 164 65 140 80 Z" fill="url(#dragonWingGrad)" stroke="#ff6d00" stroke-width="2.5" stroke-linejoin="round" />
+            <line x1="188" y1="18" x2="152" y2="80" stroke="#ff9100" stroke-width="2" opacity="0.8" />
+          </g>
+
+          <!-- 粗壮双足巨腿与利爪（稳稳立于战台上） -->
+          <g id="dragonLegs">
+            <!-- 左腿与利爪 -->
+            <path d="M 68 135 Q 50 160 55 188 L 35 192 L 48 182 L 68 192 L 74 175 Z" fill="#182126" stroke="#ff3d00" stroke-width="2" />
+            <polygon points="35,192 26,195 38,188" fill="url(#dragonHornGrad)" />
+            <polygon points="48,182 45,172 54,180" fill="url(#dragonHornGrad)" />
+            <polygon points="68,192 76,196 66,186" fill="url(#dragonHornGrad)" />
+            <!-- 右腿与利爪 -->
+            <path d="M 132 135 Q 150 160 145 188 L 165 192 L 152 182 L 132 192 L 126 175 Z" fill="#182126" stroke="#ff3d00" stroke-width="2" />
+            <polygon points="165,192 174,195 162,188" fill="url(#dragonHornGrad)" />
+            <polygon points="152,182 155,172 146,180" fill="url(#dragonHornGrad)" />
+            <polygon points="132,192 124,196 134,186" fill="url(#dragonHornGrad)" />
+          </g>
+
+          <!-- 重装黑曜石龙身与主躯干 -->
+          <path d="M 52 165 C 40 90, 52 28, 100 28 C 148 28, 160 90, 148 165 Z" fill="url(#obsidianSkin)" stroke="#0d1316" stroke-width="3" />
+
+          <!-- 发光背脊骨刺 -->
+          <polygon points="76,30 82,12 88,28" fill="url(#dragonHornGrad)" stroke="#ff6d00" stroke-width="1.2" />
+          <polygon points="90,26 96,8 102,26" fill="url(#dragonHornGrad)" stroke="#ff6d00" stroke-width="1.2" />
+          <polygon points="104,26 110,8 116,26" fill="url(#dragonHornGrad)" stroke="#ff6d00" stroke-width="1.2" />
+          <polygon points="118,30 124,12 130,28" fill="url(#dragonHornGrad)" stroke="#ff6d00" stroke-width="1.2" />
+
+          <!-- 威武双弯龙角 -->
+          <g id="dragonHorns">
+            <!-- 左角 (断角凹痕) -->
+            <path d="M 68 36 Q 44 24 38 6 Q 58 14 74 30 Z" fill="url(#dragonHornGrad)" stroke="#ff6d00" stroke-width="2.5" stroke-linejoin="round" />
+            <polygon points="44,12 50,15 47,19" fill="#182126" />
+            <!-- 右角 -->
+            <path d="M 132 36 Q 156 24 162 6 Q 142 14 126 30 Z" fill="url(#dragonHornGrad)" stroke="#ff6d00" stroke-width="2.5" stroke-linejoin="round" />
+          </g>
+
+          <!-- 炽热熔岩胸甲核心 (Magma Core) -->
+          <ellipse cx="100" cy="115" rx="36" ry="32" fill="url(#magmaChest)" stroke="#263238" stroke-width="3" />
+          <path d="M 68 105 Q 100 115 132 105" stroke="#263238" stroke-width="3" fill="none" />
+          <path d="M 70 118 Q 100 130 130 118" stroke="#263238" stroke-width="3" fill="none" />
+          <path d="M 74 130 Q 100 140 126 130" stroke="#263238" stroke-width="3" fill="none" />
+          <line x1="100" y1="95" x2="100" y2="140" stroke="#ffff00" stroke-width="3" stroke-linecap="round" opacity="0.9" />
+
+          <!-- 怒目重铠眉脊 -->
+          <g id="monEyebrows">
+            <path d="M 66 52 Q 78 58 88 50" stroke="#ff3d00" stroke-width="5" stroke-linecap="round" fill="none" />
+            <path d="M 112 50 Q 122 58 134 52" stroke="#ff3d00" stroke-width="5" stroke-linecap="round" fill="none" />
+          </g>
+
+          <!-- 眼睛组：挑衅（金色竖瞳） -->
+          <g id="monEyesTaunting" class="eye-blink">
+            <ellipse cx="77" cy="66" rx="10" ry="12" fill="#ffea00" stroke="#d50000" stroke-width="2.5" />
+            <ellipse cx="77" cy="66" rx="3.5" ry="9" fill="#000" />
+            <circle cx="75" cy="60" r="2.2" fill="#fff" />
+            <ellipse cx="123" cy="66" rx="10" ry="12" fill="#ffea00" stroke="#d50000" stroke-width="2.5" />
+            <ellipse cx="123" cy="66" rx="3.5" ry="9" fill="#000" />
+            <circle cx="121" cy="60" r="2.2" fill="#fff" />
+          </g>
+
+          <!-- 眼睛组：紧张 -->
+          <g id="monEyesNervous" style="display: none;">
+            <ellipse cx="77" cy="65" rx="13" ry="15" fill="#ffffff" stroke="#d50000" stroke-width="3" />
+            <circle cx="77" cy="65" r="5" fill="#000" />
+            <ellipse cx="123" cy="65" rx="13" ry="15" fill="#ffffff" stroke="#d50000" stroke-width="3" />
+            <circle cx="123" cy="65" r="5" fill="#000" />
+          </g>
+
+          <!-- 眼睛组：被斩（X 眼） -->
+          <g id="monEyesHit" style="display: none;">
+            <path d="M 66 56 L 88 74 M 88 56 L 66 74" stroke="#ffff00" stroke-width="5.5" stroke-linecap="round" />
+            <path d="M 112 56 L 134 74 M 134 56 L 112 74" stroke="#ffff00" stroke-width="5.5" stroke-linecap="round" />
+          </g>
+
+          <!-- 眼睛组：嘲笑 -->
+          <g id="monEyesTauntWrong" style="display: none;">
+            <path d="M 66 66 Q 77 56 88 66" stroke="#ff3d00" stroke-width="5" stroke-linecap="round" fill="none" />
+            <ellipse cx="123" cy="66" rx="11" ry="13" fill="#ffea00" stroke="#d50000" stroke-width="2.5" />
+            <ellipse cx="123" cy="66" rx="3.8" ry="9" fill="#000" />
+            <circle cx="120" cy="60" r="2.2" fill="#fff" />
+          </g>
+
+          <!-- 龙吻与喷烟鼻孔 -->
+          <ellipse cx="91" cy="78" rx="5.5" ry="4" fill="#d50000" transform="rotate(-15 91 78)" />
+          <ellipse cx="109" cy="78" rx="5.5" ry="4" fill="#d50000" transform="rotate(15 109 78)" />
+
+          <!-- 嘴巴组 -->
+          <g id="monMouthSmirk">
+            <path d="M 82 86 Q 100 102 118 85" stroke="#ff3d00" stroke-width="4.5" fill="none" stroke-linecap="round" />
+            <polygon points="88,88 94,88 91,96" fill="#ffffff" stroke="#bf360c" stroke-width="1.2" />
+            <polygon points="106,88 112,88 109,96" fill="#ffffff" stroke="#bf360c" stroke-width="1.2" />
+          </g>
+          <g id="monMouthO" style="display: none;">
+            <ellipse cx="100" cy="91" rx="9" ry="10" fill="#1b0000" stroke="#ff3d00" stroke-width="2.5" />
+            <circle cx="100" cy="91" r="5.5" fill="#ffea00" />
+          </g>
+          <g id="monMouthHit" style="display: none;">
+            <path d="M 80 94 Q 92 84 100 94 Q 108 102 120 92" stroke="#ffff00" stroke-width="5.5" fill="none" stroke-linecap="round" />
+            <polygon points="96,98 100,106 104,98" fill="#ff3d00" />
+          </g>
+          <g id="monMouthTauntWrong" style="display: none;">
+            <path d="M 80 85 Q 100 95 120 85" stroke="#ff3d00" stroke-width="4.5" fill="none" stroke-linecap="round" />
+            <ellipse cx="100" cy="96" rx="14" ry="12" fill="#ff1744" stroke="#ffff00" stroke-width="2.5" />
+            <circle cx="100" cy="96" r="6" fill="#ffff00" />
+          </g>
+
+          <!-- 前爪战姿 (Talon Paws) -->
+          <g id="monHandsTaunt">
+            <ellipse cx="58" cy="132" rx="14" ry="11" fill="#263238" stroke="#ff3d00" stroke-width="2.5" />
+            <polygon points="46,128 41,118 52,124" fill="url(#dragonHornGrad)" stroke="#1a0000" stroke-width="1.5" />
+            <polygon points="55,124 53,115 61,121" fill="url(#dragonHornGrad)" stroke="#1a0000" stroke-width="1.5" />
+            <polygon points="64,125 67,116 71,125" fill="url(#dragonHornGrad)" stroke="#1a0000" stroke-width="1.5" />
+            <ellipse cx="142" cy="132" rx="14" ry="11" fill="#263238" stroke="#ff3d00" stroke-width="2.5" />
+            <polygon points="132,128 127,118 138,124" fill="url(#dragonHornGrad)" stroke="#1a0000" stroke-width="1.5" />
+            <polygon points="141,124 139,115 147,121" fill="url(#dragonHornGrad)" stroke="#1a0000" stroke-width="1.5" />
+            <polygon points="150,125 154,116 157,125" fill="url(#dragonHornGrad)" stroke="#1a0000" stroke-width="1.5" />
+          </g>
+        </svg>
+      </div>
+
+      <!-- ==================== 狂暴烈焰巨浪喷火吐息特效 ==================== -->
+      <div class="dragon-fire-breath" id="dragonFireBreath">
+        <svg viewBox="0 0 290 180" width="100%" height="100%">
+          <defs>
+            <radialGradient id="fireBlastGrad" cx="50%" cy="12%" r="88%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="16%" stop-color="#ffff00"/>
+              <stop offset="42%" stop-color="#ff9100"/>
+              <stop offset="72%" stop-color="#ff1744"/>
+              <stop offset="100%" stop-color="transparent"/>
+            </radialGradient>
+          </defs>
+          <!-- 汹涌烈焰喷射火锥 -->
+          <path d="M 145 10 Q 100 80 15 165 Q 145 140 275 165 Q 190 80 145 10 Z" fill="url(#fireBlastGrad)"/>
+          <!-- 炽白等离子核心 -->
+          <path d="M 145 15 Q 120 70 70 145 Q 145 125 220 145 Q 170 70 145 15 Z" fill="#ffffff" opacity="0.8"/>
+          <!-- 飞溅火团 -->
+          <circle cx="85" cy="115" r="14" fill="#ffff00" opacity="0.85"/>
+          <circle cx="205" cy="115" r="14" fill="#ffff00" opacity="0.85"/>
+          <circle cx="145" cy="145" r="18" fill="#ff9100" opacity="0.9"/>
+        </svg>
+      </div>
+    </main>
+
+    <!-- 数学题目与答案展示区 -->
+    <section class="math-card">
+      <div class="equation-display">
+        <span class="num-part" id="numA">18</span>
+        <span class="operator-part" id="mathOp">+</span>
+        <span class="num-part" id="numB">7</span>
+        <span class="operator-part" id="mathOp2" style="display:none">×</span>
+        <span class="num-part" id="numC" style="display:none">2</span>
+        <span>=</span>
+        <div class="answer-box active" id="answerBox">
+          <span class="cursor-blink" id="cursorBlink"></span>
+          <span id="answerText"></span>
+        </div>
+      </div>
+      <div class="math-card-bottom">
+        <div class="tip-text" id="inputTipText">👈 从个位开始输入，先算个位再算十位</div>
+        <button class="demo-btn" id="carryDemoBtn" title="进退位演示（按 H 键）">💡 提示</button>
+      </div>
+    </section>
+
+    <!-- 虚拟按键面板 -->
+    <footer class="keypad-grid" id="keypad">
+      <button class="key-btn" data-key="1">1</button>
+      <button class="key-btn" data-key="2">2</button>
+      <button class="key-btn" data-key="3">3</button>
+      <button class="key-btn" data-key="4">4</button>
+      <button class="key-btn" data-key="5">5</button>
+      <button class="key-btn" data-key="6">6</button>
+      <button class="key-btn" data-key="7">7</button>
+      <button class="key-btn" data-key="8">8</button>
+      <button class="key-btn" data-key="9">9</button>
+      <button class="key-btn action-clear" data-key="C">清空</button>
+      <button class="key-btn" data-key="0">0</button>
+      <button class="key-btn action-backspace" data-key="BACK">⌫</button>
+      <button class="key-btn action-submit" data-key="ENTER">🔨 确认打击！</button>
+    </footer>
+
+    <!-- 键盘模式提示条（开启键盘模式后替代数字键盘） -->
+    <footer class="kb-hint" id="kbHint">
+      <span class="kb-hint-title">⌨️ 键盘模式已开启</span>
+      <span class="kb-hint-keys"><b>0-9</b> 输入答案 · <b>Enter</b> 确认打击 · <b>⌫</b> 删除 · <b>C</b> 清空</span>
+    </footer>
+  </div>
+
+  <!-- 关卡胜利/结算弹窗 -->
+  <div class="modal-overlay" id="victoryModal">
+    <div class="modal-card">
+      <div class="modal-trophy">🏆</div>
+      <h2 class="modal-title" id="modalTitle">闯关大胜利！</h2>
+      <div class="modal-stars" id="modalStars">⭐⭐⭐</div>
+      <div class="modal-encourage" id="modalEncourage">你真是个口算小天才！继续加油！</div>
+      <div class="modal-stats" id="modalStats">
+        <div>运算模式: <strong id="resOpType">加减法</strong></div>
+        <div>难度级别: <strong id="resDiff">30以内</strong></div>
+        <div>神速秒杀: <strong id="resFastCount">0 次 (SSS)</strong> ⚡</div>
+        <div>通关耗时: <strong id="resTime">18 秒</strong></div>
+        <div>正确率: <strong id="resAcc">100%</strong></div>
+        <div>最大连击: <strong id="resCombo">10 连击</strong> 🔥</div>
+      </div>
+      <button class="modal-btn" id="nextLevelBtn">🎉 进入下一关</button>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================
+       1. 纯前端 Web Audio API 声音合成引擎 (增强版)
+       ========================================================== */
+    class SoundFXEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.musicMuted = false;
+        this.musicNodes = [];
+        this.musicInterval = null;
+        this.masterGain = null;
+      }
+
+      initContext() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) {
+            this.ctx = new AudioContext();
+            this.masterGain = this.ctx.createGain();
+            this.masterGain.gain.value = 0.8;
+            this.masterGain.connect(this.ctx.destination);
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      // 💥 重低音 BANG!
+      playBang(speedTier = 'S', comboCount = 1) {
+        if (this.muted) return;
+        this.initContext();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        const baseFreq = speedTier === 'SSS' ? 320 : (speedTier === 'S' ? 260 : 200);
+        const osc = this.ctx.createOscillator();
+        const oscGain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(baseFreq + comboCount * 12, now);
+        osc.frequency.exponentialRampToValueAtTime(22, now + 0.45);
+
+        oscGain.gain.setValueAtTime(0.9, now);
+        oscGain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
+
+        osc.connect(oscGain);
+        oscGain.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.45);
+
+        // 白噪音碎裂
+        const bufferSize = this.ctx.sampleRate * 0.22;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(speedTier === 'SSS' ? 2200 : 1600, now);
+        filter.frequency.exponentialRampToValueAtTime(80, now + 0.22);
+
+        const noiseGain = this.ctx.createGain();
+        noiseGain.gain.setValueAtTime(0.85, now);
+        noiseGain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
+
+        noise.connect(filter);
+        filter.connect(noiseGain);
+        noiseGain.connect(this.masterGain);
+        noise.start(now);
+      }
+
+      // ⚔️ 恶龙金属爆鸣重斩 (Dragon Armor Slash)
+      playDragonSlash(speedTier = 'S', comboCount = 1) {
+        if (this.muted) return;
+        this.initContext();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        // 1. 金属重击摩擦高频 (Metal Slash transient)
+        const metalOsc = this.ctx.createOscillator();
+        const metalGain = this.ctx.createGain();
+        metalOsc.type = 'sawtooth';
+        metalOsc.frequency.setValueAtTime(1400 + comboCount * 60, now);
+        metalOsc.frequency.exponentialRampToValueAtTime(180, now + 0.18);
+
+        metalGain.gain.setValueAtTime(0.7, now);
+        metalGain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
+
+        metalOsc.connect(metalGain);
+        metalGain.connect(this.masterGain);
+        metalOsc.start(now);
+        metalOsc.stop(now + 0.18);
+
+        // 2. 重型低频冲击 (Sub Impact)
+        const subOsc = this.ctx.createOscillator();
+        const subGain = this.ctx.createGain();
+        subOsc.type = 'sine';
+        subOsc.frequency.setValueAtTime(speedTier === 'SSS' ? 380 : 280, now);
+        subOsc.frequency.exponentialRampToValueAtTime(30, now + 0.42);
+
+        subGain.gain.setValueAtTime(0.9, now);
+        subGain.gain.exponentialRampToValueAtTime(0.01, now + 0.42);
+
+        subOsc.connect(subGain);
+        subGain.connect(this.masterGain);
+        subOsc.start(now);
+        subOsc.stop(now + 0.42);
+
+        // 3. 铠甲崩裂白噪音 (Armor Crack Noise)
+        const bufferSize = this.ctx.sampleRate * 0.25;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(2800, now);
+        filter.frequency.exponentialRampToValueAtTime(120, now + 0.25);
+
+        const noiseGain = this.ctx.createGain();
+        noiseGain.gain.setValueAtTime(0.9, now);
+        noiseGain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+
+        noise.connect(filter);
+        filter.connect(noiseGain);
+        noiseGain.connect(this.masterGain);
+        noise.start(now);
+      }
+
+      // 🗡️ 挥剑破空呼啸 (Sword Swing Whoosh)
+      playSwordSwing() {
+        if (this.muted) return;
+        this.initContext();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(450, now);
+        osc.frequency.exponentialRampToValueAtTime(80, now + 0.16);
+
+        gain.gain.setValueAtTime(0.35, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.16);
+
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.16);
+      }
+
+      // 🐲 恶龙受击咆哮 (Dragon Roar)
+      playDragonRoar() {
+        if (this.muted) return;
+        this.initContext();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.linearRampToValueAtTime(90, now + 0.3);
+        osc.frequency.exponentialRampToValueAtTime(35, now + 0.6);
+
+        gain.gain.setValueAtTime(0.5, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
+
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.6);
+      }
+
+      // 🔥 恶龙狂暴巨浪喷火烈焰呼啸 (Dragon Fire Breath)
+      playFireBreath() {
+        if (this.muted) return;
+        this.initContext();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        // 1. 烈火呼啸白噪音 (Flame Whoosh Noise)
+        const bufferSize = this.ctx.sampleRate * 1.1;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(450, now);
+        filter.frequency.exponentialRampToValueAtTime(1600, now + 0.35);
+        filter.frequency.exponentialRampToValueAtTime(80, now + 1.1);
+
+        const noiseGain = this.ctx.createGain();
+        noiseGain.gain.setValueAtTime(0.85, now);
+        noiseGain.gain.exponentialRampToValueAtTime(0.01, now + 1.1);
+
+        noise.connect(filter);
+        filter.connect(noiseGain);
+        noiseGain.connect(this.masterGain);
+        noise.start(now);
+
+        // 2. 龙喉低频怒吼咆哮 (Dragon Throat Growl)
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(140, now);
+        osc.frequency.linearRampToValueAtTime(80, now + 0.5);
+        osc.frequency.exponentialRampToValueAtTime(30, now + 1.1);
+
+        gain.gain.setValueAtTime(0.45, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 1.1);
+
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 1.1);
+      }
+
+      // 😜 做鬼脸
+      playTease() {
+        if (this.muted) return;
+        this.initContext();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+
+        osc.frequency.setValueAtTime(550, now);
+        osc.frequency.linearRampToValueAtTime(180, now + 0.1);
+        osc.frequency.linearRampToValueAtTime(480, now + 0.2);
+        osc.frequency.linearRampToValueAtTime(160, now + 0.3);
+        osc.frequency.linearRampToValueAtTime(600, now + 0.4);
+        osc.frequency.linearRampToValueAtTime(120, now + 0.55);
+
+        gain.gain.setValueAtTime(0.4, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.55);
+
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.55);
+
+        // 加一个屁声
+        const osc2 = this.ctx.createOscillator();
+        const gain2 = this.ctx.createGain();
+        osc2.type = 'square';
+        osc2.frequency.setValueAtTime(80, now + 0.3);
+        osc2.frequency.exponentialRampToValueAtTime(40, now + 0.5);
+        gain2.gain.setValueAtTime(0.3, now + 0.3);
+        gain2.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+        osc2.connect(gain2);
+        gain2.connect(this.masterGain);
+        osc2.start(now + 0.3);
+        osc2.stop(now + 0.5);
+      }
+
+      // 🎵 连击音阶（连击越多音越高）
+      playChime(comboCount = 1) {
+        if (this.muted) return;
+        this.initContext();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        // 五声音阶：Do Re Mi Sol La
+        const baseNotes = [523.25, 587.33, 659.25, 783.99, 880.00];
+        // 连击越高，往上移调
+        const shift = Math.min(Math.floor((comboCount - 1) / 2), 4);
+        const notes = baseNotes.map(f => f * Math.pow(2, shift / 12));
+
+        notes.forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.05);
+
+          gain.gain.setValueAtTime(0, now + idx * 0.05);
+          gain.gain.linearRampToValueAtTime(0.3, now + idx * 0.05 + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.05 + 0.3);
+
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(now + idx * 0.05);
+          osc.stop(now + idx * 0.05 + 0.3);
+        });
+      }
+
+      // 按键音（带音高变化）
+      playClick(keyNum = 0) {
+        if (this.muted) return;
+        this.initContext();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        // 数字键 0-9 对应不同频率
+        const freq = 600 + keyNum * 30;
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(200, now + 0.05);
+
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
+
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.05);
+      }
+
+      // 通关号角
+      playVictoryFanfare() {
+        if (this.muted) return;
+        this.initContext();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        // 更丰富的旋律：C E G C E G C(高)
+        const melody = [
+          { f: 523.25, d: 0.12, type: 'square' },
+          { f: 659.25, d: 0.12, type: 'square' },
+          { f: 783.99, d: 0.12, type: 'square' },
+          { f: 1046.50, d: 0.12, type: 'square' },
+          { f: 1318.51, d: 0.12, type: 'square' },
+          { f: 1567.98, d: 0.5, type: 'triangle' }
+        ];
+
+        let offset = 0;
+        melody.forEach(m => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = m.type;
+          osc.frequency.setValueAtTime(m.f, now + offset);
+
+          gain.gain.setValueAtTime(0.25, now + offset);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + offset + m.d);
+
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(now + offset);
+          osc.stop(now + offset + m.d);
+          offset += m.d;
+        });
+
+        // 加低音和弦
+        const bass = [261.63, 392.00, 523.25];
+        bass.forEach(f => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, now);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 1.0);
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(now);
+          osc.stop(now + 1.0);
+        });
+      }
+
+      // 烟花音效
+      playFirework() {
+        if (this.muted) return;
+        this.initContext();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(1300, now + 0.3);
+
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.linearRampToValueAtTime(0.01, now + 0.3);
+
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.3);
+
+        setTimeout(() => {
+          if (this.muted || !this.ctx) return;
+          const boomNow = this.ctx.currentTime;
+          const boomOsc = this.ctx.createOscillator();
+          const boomGain = this.ctx.createGain();
+          boomOsc.type = 'triangle';
+          boomOsc.frequency.setValueAtTime(160, boomNow);
+          boomOsc.frequency.exponentialRampToValueAtTime(26, boomNow + 0.45);
+
+          boomGain.gain.setValueAtTime(0.6, boomNow);
+          boomGain.gain.exponentialRampToValueAtTime(0.01, boomNow + 0.45);
+
+          boomOsc.connect(boomGain);
+          boomGain.connect(this.masterGain);
+          boomOsc.start(boomNow);
+          boomOsc.stop(boomNow + 0.45);
+        }, 280);
+      }
+
+      // 连击里程碑音效
+      playMilestone() {
+        if (this.muted) return;
+        this.initContext();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        // 上行琶音 + 闪亮高音
+        const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98, 2093.00];
+        notes.forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.06);
+          gain.gain.setValueAtTime(0, now + idx * 0.06);
+          gain.gain.linearRampToValueAtTime(0.25, now + idx * 0.06 + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.4);
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(now + idx * 0.06);
+          osc.stop(now + idx * 0.06 + 0.4);
+        });
+      }
+
+      // 🔊 背景音乐：循环轻快旋律
+      startBackgroundMusic() {
+        if (this.musicMuted) return;
+        this.initContext();
+        if (!this.ctx) return;
+
+        this.stopBackgroundMusic();
+
+        // C大调五声音阶旋律（快乐循环）
+        const melody = [
+          { f: 523.25, d: 0.25 },  // C5
+          { f: 587.33, d: 0.25 },  // D5
+          { f: 659.25, d: 0.25 },  // E5
+          { f: 783.99, d: 0.25 },  // G5
+          { f: 659.25, d: 0.25 },  // E5
+          { f: 587.33, d: 0.25 },  // D5
+          { f: 523.25, d: 0.5 },   // C5
+          { f: 0, d: 0.25 },        // 休止
+          { f: 659.25, d: 0.25 },  // E5
+          { f: 783.99, d: 0.25 },  // G5
+          { f: 880.00, d: 0.25 },  // A5
+          { f: 783.99, d: 0.5 },   // G5
+          { f: 659.25, d: 0.25 },  // E5
+          { f: 523.25, d: 0.5 },   // C5
+          { f: 0, d: 0.25 }         // 休止
+        ];
+
+        const bass = [
+          { f: 130.81, d: 1.0 },   // C3
+          { f: 130.81, d: 1.0 },   // C3
+          { f: 196.00, d: 1.0 },   // G3
+          { f: 174.61, d: 1.0 },   // F3
+        ];
+
+        let melodyTime = 0;
+        const totalMelodyTime = melody.reduce((s, n) => s + n.d, 0);
+
+        const playMelodyNote = () => {
+          if (this.musicMuted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          melody.forEach(note => {
+            if (note.f === 0) return;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(note.f, now + melodyTime);
+            gain.gain.setValueAtTime(0, now + melodyTime);
+            gain.gain.linearRampToValueAtTime(0.08, now + melodyTime + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + melodyTime + note.d * 0.9);
+            osc.connect(gain);
+            gain.connect(this.masterGain);
+            osc.start(now + melodyTime);
+            osc.stop(now + melodyTime + note.d);
+            this.musicNodes.push(osc);
+            melodyTime += note.d;
+          });
+
+          // 低音
+          let bassTime = 0;
+          bass.forEach(note => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(note.f, now + bassTime);
+            gain.gain.setValueAtTime(0, now + bassTime);
+            gain.gain.linearRampToValueAtTime(0.06, now + bassTime + 0.05);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + bassTime + note.d * 0.9);
+            osc.connect(gain);
+            gain.connect(this.masterGain);
+            osc.start(now + bassTime);
+            osc.stop(now + bassTime + note.d);
+            this.musicNodes.push(osc);
+            bassTime += note.d;
+          });
+        };
+
+        playMelodyNote();
+        this.musicInterval = setInterval(() => {
+          melodyTime = 0;
+          playMelodyNote();
+        }, totalMelodyTime * 1000);
+      }
+
+      stopBackgroundMusic() {
+        if (this.musicInterval) {
+          clearInterval(this.musicInterval);
+          this.musicInterval = null;
+        }
+        this.musicNodes.forEach(n => {
+          try { n.stop(); } catch(e) {}
+        });
+        this.musicNodes = [];
+      }
+
+      toggleMusic() {
+        this.musicMuted = !this.musicMuted;
+        if (this.musicMuted) {
+          this.stopBackgroundMusic();
+        } else {
+          this.startBackgroundMusic();
+        }
+        return this.musicMuted;
+      }
+    }
+
+    /* ==========================================================
+       2. 关卡结算全屏物理粒子烟花系统
+       ========================================================== */
+    class FireworksEngine {
+      constructor(canvasId, soundEngine) {
+        this.canvas = document.getElementById(canvasId);
+        this.ctx = this.canvas.getContext('2d');
+        this.soundEngine = soundEngine;
+        this.particles = [];
+        this.running = false;
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+      }
+
+      resize() {
+        this.canvas.width = window.innerWidth;
+        this.canvas.height = window.innerHeight;
+      }
+
+      start(durationMs = 5000) {
+        this.resize();
+        this.canvas.style.display = 'block';
+        this.running = true;
+        this.particles = [];
+        const startTime = Date.now();
+
+        const launchInterval = setInterval(() => {
+          if (!this.running || Date.now() - startTime > durationMs) {
+            clearInterval(launchInterval);
+            return;
+          }
+          this.createBurst();
+        }, 280);
+
+        this.animate();
+
+        setTimeout(() => {
+          this.stop();
+        }, durationMs + 1000);
+      }
+
+      stop() {
+        this.running = false;
+        setTimeout(() => {
+          if (!this.running) {
+            this.canvas.style.display = 'none';
+            this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+          }
+        }, 800);
+      }
+
+      createBurst() {
+        const x = this.canvas.width * (0.15 + Math.random() * 0.7);
+        const y = this.canvas.height * (0.12 + Math.random() * 0.4);
+        const colors = ['#ff1744', '#ffea00', '#00e676', '#00e5ff', '#d500f9', '#ff9100', '#ffffff', '#ff69b4'];
+        const burstColor = colors[Math.floor(Math.random() * colors.length)];
+        const count = 80 + Math.floor(Math.random() * 40);
+
+        this.soundEngine.playFirework();
+
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = Math.random() * 8 + 2.5;
+          this.particles.push({
+            x: x,
+            y: y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            decay: Math.random() * 0.015 + 0.012,
+            color: burstColor,
+            size: Math.random() * 4 + 2
+          });
+        }
+      }
+
+      animate() {
+        if (!this.running && this.particles.length === 0) return;
+
+        this.ctx.globalCompositeOperation = 'destination-out';
+        this.ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+        this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+        this.ctx.globalCompositeOperation = 'lighter';
+
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.088;
+          p.vx *= 0.98;
+          p.vy *= 0.98;
+          p.alpha -= p.decay;
+
+          if (p.alpha <= 0) {
+            this.particles.splice(i, 1);
+            continue;
+          }
+
+          this.ctx.save();
+          this.ctx.globalAlpha = p.alpha;
+          this.ctx.fillStyle = p.color;
+          this.ctx.beginPath();
+          this.ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          this.ctx.fill();
+          this.ctx.restore();
+        }
+
+        requestAnimationFrame(() => this.animate());
+      }
+    }
+
+    /* ==========================================================
+       3. 游戏核心逻辑控制器
+       ========================================================== */
+    class MathMoleGame {
+      constructor() {
+        this.sound = new SoundFXEngine();
+        this.fireworks = new FireworksEngine('fireworksCanvas', this.sound);
+
+        // 状态
+        this.opType = 'addsub';
+        this.difficulty = 30;
+        this.currentQuestionIdx = 1;
+        this.totalQuestions = 10;
+        this.lives = 3;
+        this.combo = 0;
+        this.maxCombo = 0;
+        this.correctCount = 0;
+        this.fastCount = 0;
+        this.startTime = 0;
+        this.questionStartTime = 0;
+        this.questionResults = []; // 记录每题对错
+
+        // 当前题目
+        this.numA = 0;
+        this.numB = 0;
+        this.numC = null;      // 混合运算第三个操作数
+        this.operator = '+';
+        this.operator2 = null; // 混合运算第二个运算符
+        this.correctAnswer = 0;
+        this.currentInput = '';
+        this.isLocked = false;
+
+        // 挑衅台词
+        this.tauntQuotes = [
+          "💭 算不出来了吧~ 😜",
+          "💭 快点呀，我都等困了 🥱",
+          "💭 有本事来敲我呀！😏",
+          "💭 这道题你会做吗？🤔",
+          "💭 略略略，打不着~ 😛",
+          "💭 嘿嘿，不敢敲吧~ 🐾"
+        ];
+        this.nervousQuotes = [
+          "💭 汗！你真会做？！😳",
+          "💭 瞄准了吗... 手下留情！👀",
+          "💭 糟了，好像答对了？😱",
+          "💭 别敲我脑袋呀！🙈"
+        ];
+        // 恶龙专属台词
+        this.monsterTauntQuotes = [
+          "🐲 咔嚓！小恶龙守着火山口！🌋",
+          "🐲 哼！宝座是我的，休想过去！👑",
+          "🐲 喷你一脸小火苗哟~ 🔥",
+          "🐲 敢跟恶龙比算术吗？😤",
+          "🐲 慢吞吞的小骑士~ 🐌"
+        ];
+        this.monsterNervousQuotes = [
+          "🐲 完蛋，龙鳞在发抖！😨",
+          "🐲 剑、剑别过来呀！🛡️",
+          "🐲 你该不会是屠龙勇士吧？！⚔️",
+          "🐲 呜呜，岩浆都要吓凉了… 💦"
+        ];
+
+        // 鼓励语
+        this.praiseQuotes = [
+          "太棒了！🌟",
+          "厉害呀！💪",
+          "真聪明！🧠",
+          "完美命中！🎯",
+          "你真厉害！👏",
+          "继续加油！🔥",
+          "口算小达人！⭐",
+          "神速出手！⚡"
+        ];
+
+        // 通关鼓励语
+        this.victoryEncourages = {
+          3: "满分通关！你是口算小天才！🎉🎉🎉",
+          2: "表现很棒！再练几次就能满分了！💪",
+          1: "过关了！多练习会越来越快！📚"
+        };
+
+        // 成就
+        this.achievements = {
+          firstCorrect: { msg: "🏆 首次命中！开门红！", unlocked: false },
+          combo3: { msg: "🔥 三连击！火力全开！", unlocked: false },
+          combo5: { msg: "⚡ 五连击！势不可挡！", unlocked: false },
+          combo10: { msg: "👑 十连击！口算之王！", unlocked: false },
+          firstSSS: { msg: "💎 首次神速秒杀！", unlocked: false },
+          noMiss: { msg: "🛡️ 完美通关！零失误！", unlocked: false }
+        };
+
+        // DOM 缓存
+        this.dom = {
+          root: document.getElementById('gameRoot'),
+          speedLines: document.getElementById('speedLines'),
+          coinFountain: document.getElementById('coinFountain'),
+          controlPanel: document.getElementById('controlPanel'),
+          settingsToggle: document.getElementById('settingsToggle'),
+          settingsSummary: document.getElementById('settingsSummary'),
+          keyboardBtn: document.getElementById('keyboardToggleBtn'),
+          kbHint: document.getElementById('kbHint'),
+          carryDemoBtn: document.getElementById('carryDemoBtn'),
+          columnDemo: document.getElementById('columnDemo'),
+          cdClose: document.getElementById('cdClose'),
+          cdTitle: document.getElementById('cdTitle'),
+          cdBoard: document.getElementById('cdBoard'),
+          cdBubble: document.getElementById('cdBubble'),
+          moleStage: document.querySelector('.mole-stage'),
+          mole3dBody: document.getElementById('mole3dBody'),
+          opBtns: document.querySelectorAll('#opSelector .pill-btn'),
+          diffBtns: document.querySelectorAll('#diffSelector .pill-btn'),
+          dirBtns: document.querySelectorAll('#dirSelector .pill-btn'),
+          charBtns: document.querySelectorAll('#charSelector .pill-btn'),
+          moleSvg: document.getElementById('moleSvg'),
+          monsterSvg: document.getElementById('monsterSvg'),
+          titleEmoji: document.getElementById('titleEmoji'),
+          titleText: document.getElementById('titleText'),
+          hammerSvg: document.getElementById('hammerSvg'),
+          swordTier1: document.getElementById('swordTier1'),
+          swordTier2: document.getElementById('swordTier2'),
+          swordTier3: document.getElementById('swordTier3'),
+          slashArc: document.getElementById('slashArc'),
+          slashPath: document.getElementById('slashPath'),
+          shockwaveRing: document.getElementById('shockwaveRing'),
+          dragonAltar: document.getElementById('dragonAltar'),
+          dragonBossWrapper: document.getElementById('dragonBossWrapper'),
+          dragonFireBreath: document.getElementById('dragonFireBreath'),
+          butterflies: document.querySelectorAll('.butterfly'),
+          tipText: document.getElementById('inputTipText'),
+          audioBtn: document.getElementById('audioToggleBtn'),
+          musicBtn: document.getElementById('musicToggleBtn'),
+          restartBtn: document.getElementById('restartBtn'),
+          progressFill: document.getElementById('progressFill'),
+          progressDots: document.getElementById('progressDots'),
+          accuracyText: document.getElementById('accuracyText'),
+          speedBadge: document.getElementById('speedBadge'),
+          comboBadge: document.getElementById('comboBadge'),
+          livesDisplay: document.getElementById('livesDisplay'),
+          numA: document.getElementById('numA'),
+          numB: document.getElementById('numB'),
+          numC: document.getElementById('numC'),
+          mathOp: document.getElementById('mathOp'),
+          mathOp2: document.getElementById('mathOp2'),
+          answerBox: document.getElementById('answerBox'),
+          answerText: document.getElementById('answerText'),
+          cursorBlink: document.getElementById('cursorBlink'),
+          keypad: document.getElementById('keypad'),
+          mole: document.getElementById('moleCharacter'),
+          tauntBubble: document.getElementById('tauntBubble'),
+          praiseBubble: document.getElementById('praiseBubble'),
+          hammer: document.getElementById('hammerWrapper'),
+          bangFx: document.getElementById('bangFx'),
+          dizzyStars: document.getElementById('dizzyStars'),
+          sweatDrop: document.getElementById('sweatDrop'),
+          achievementToast: document.getElementById('achievementToast'),
+          eyesTaunting: document.getElementById('moleEyesTaunting'),
+          eyesNervous: document.getElementById('moleEyesNervous'),
+          eyesHit: document.getElementById('moleEyesHit'),
+          eyesTauntWrong: document.getElementById('moleEyesTauntWrong'),
+          mouthSmirk: document.getElementById('moleMouthSmirk'),
+          mouthO: document.getElementById('moleMouthO'),
+          mouthHit: document.getElementById('moleMouthHit'),
+          mouthTauntWrong: document.getElementById('moleMouthTauntWrong'),
+          monEyesTaunting: document.getElementById('monEyesTaunting'),
+          monEyesNervous: document.getElementById('monEyesNervous'),
+          monEyesHit: document.getElementById('monEyesHit'),
+          monEyesTauntWrong: document.getElementById('monEyesTauntWrong'),
+          monMouthSmirk: document.getElementById('monMouthSmirk'),
+          monMouthO: document.getElementById('monMouthO'),
+          monMouthHit: document.getElementById('monMouthHit'),
+          monMouthTauntWrong: document.getElementById('monMouthTauntWrong'),
+          victoryModal: document.getElementById('victoryModal'),
+          modalTitle: document.getElementById('modalTitle'),
+          modalStars: document.getElementById('modalStars'),
+          modalEncourage: document.getElementById('modalEncourage'),
+          resOpType: document.getElementById('resOpType'),
+          resDiff: document.getElementById('resDiff'),
+          resFastCount: document.getElementById('resFastCount'),
+          resTime: document.getElementById('resTime'),
+          resAcc: document.getElementById('resAcc'),
+          resCombo: document.getElementById('resCombo'),
+          nextLevelBtn: document.getElementById('nextLevelBtn')
+        };
+
+        // 键盘模式状态
+        this.keyboardMode = false;
+
+        // 输入方向：rtl = 从右到左（先个位），ltr = 从左到右（先高位）
+        this.inputDir = 'rtl';
+
+        // 出场角色：mole = 地鼠，monster = 怪兽
+        this.character = 'mole';
+
+        this.bindEvents();
+        this.initProgressDots();
+        this.updateSettingsSummary();
+        this.updateInputTip();
+        this.startLevel();
+      }
+
+      initProgressDots() {
+        this.dom.progressDots.innerHTML = '';
+        for (let i = 0; i < this.totalQuestions; i++) {
+          const dot = document.createElement('div');
+          dot.className = 'progress-dot';
+          this.dom.progressDots.appendChild(dot);
+        }
+      }
+
+      // 折叠菜单的当前选项摘要
+      updateSettingsSummary() {
+        const opNames = { addsub: '加减法', muldiv: '乘除法', all: '四则混合' };
+        const dirName = this.inputDir === 'rtl' ? '右→左' : '左→右';
+        const charName = this.character === 'monster' ? '打恶龙' : '打地鼠';
+        this.dom.settingsSummary.textContent = `⚙️ ${charName} · ${opNames[this.opType] || '加减法'} · ${this.difficulty}以内 · ${dirName}`;
+      }
+
+      // 更新武器形态（地鼠用锤子；恶龙根据连击在 3 阶神兵间动态进化）
+      updateWeaponTier() {
+        const isMonster = this.character === 'monster';
+        if (!isMonster) {
+          if (this.dom.hammerSvg) this.dom.hammerSvg.style.display = 'block';
+          if (this.dom.swordTier1) this.dom.swordTier1.style.display = 'none';
+          if (this.dom.swordTier2) this.dom.swordTier2.style.display = 'none';
+          if (this.dom.swordTier3) this.dom.swordTier3.style.display = 'none';
+          return;
+        }
+
+        if (this.dom.hammerSvg) this.dom.hammerSvg.style.display = 'none';
+        // 连击神兵进阶：0~2连击 烈焰斩龙大剑，3~4连击 雷霆破灭巨戟，5+连击 灭世炽阳·神罚巨刃
+        const tier = this.combo <= 2 ? 1 : (this.combo <= 4 ? 2 : 3);
+        if (this.dom.swordTier1) this.dom.swordTier1.style.display = tier === 1 ? 'block' : 'none';
+        if (this.dom.swordTier2) this.dom.swordTier2.style.display = tier === 2 ? 'block' : 'none';
+        if (this.dom.swordTier3) this.dom.swordTier3.style.display = tier === 3 ? 'block' : 'none';
+      }
+
+      // 切换出场角色（地鼠 / 恶龙）：同步切换场景主题、神兵形态与交互文案
+      setCharacter(char) {
+        this.character = char;
+        const isMonster = char === 'monster';
+        this.dom.moleSvg.style.display = isMonster ? 'none' : 'block';
+        this.dom.monsterSvg.style.display = isMonster ? 'block' : 'none';
+        this.updateWeaponTier();
+
+        // 场景：白天草原地洞 ↔ 熔岩恶龙巢穴
+        document.body.classList.toggle('monster-theme', isMonster);
+        this.dom.butterflies.forEach(b => { b.textContent = isMonster ? '🦇' : '🦋'; });
+
+        // 顶栏标题：打地鼠 ↔ 勇者屠龙
+        this.dom.titleEmoji.textContent = isMonster ? '🐲' : '🔨';
+        this.dom.titleText.textContent = isMonster ? '勇者屠龙口算 · 3D 神兵斩击版' : '数学打地鼠 (3D 锤王版)';
+        document.title = isMonster
+          ? '🐲 勇者屠龙口算 · 3D 神兵斩击版'
+          : '🐹 趣味数学打地鼠 · 口算大作战 (3D 锤王版)';
+
+        // 提交按钮文案：敲打 ↔ 斩击
+        const submitBtn = this.dom.keypad.querySelector('.action-submit');
+        if (submitBtn) {
+          submitBtn.textContent = isMonster ? '⚔️ 拔剑斩击！' : '🔨 确认打击！';
+        }
+
+        this.updateSettingsSummary();
+        this.setMoleState('idle-taunt');
+      }
+
+      // 输入方向提示文案
+      updateInputTip() {
+        this.dom.tipText.textContent = this.inputDir === 'rtl'
+          ? '👈 从个位开始输入，先算个位再算十位'
+          : '👉 从高位开始输入，像读数一样从左往右';
+      }
+
+      updateProgressDots() {
+        const dots = this.dom.progressDots.querySelectorAll('.progress-dot');
+        dots.forEach((dot, idx) => {
+          dot.className = 'progress-dot';
+          if (idx < this.currentQuestionIdx - 1) {
+            if (this.questionResults[idx] === 'wrong') {
+              dot.classList.add('wrong');
+            } else {
+              dot.classList.add('done');
+            }
+          } else if (idx === this.currentQuestionIdx - 1) {
+            dot.classList.add('current');
+          }
+        });
+      }
+
+      updateProgressBar() {
+        const percent = ((this.currentQuestionIdx - 1) / this.totalQuestions) * 100;
+        this.dom.progressFill.style.width = `${Math.max(10, percent)}%`;
+      }
+
+      updateAccuracy() {
+        this.dom.accuracyText.textContent = `${this.correctCount}/${this.totalQuestions}`;
+      }
+
+      bindEvents() {
+        // 折叠选项菜单
+        this.dom.settingsToggle.addEventListener('click', () => {
+          this.dom.controlPanel.classList.toggle('collapsed');
+          this.sound.playClick();
+          this.dom.settingsToggle.blur();
+        });
+
+        // 键盘模式开关：隐藏数字键盘，改用实体键盘
+        this.dom.keyboardBtn.addEventListener('click', () => {
+          this.keyboardMode = !this.keyboardMode;
+          this.dom.root.classList.toggle('kb-mode', this.keyboardMode);
+          this.dom.keyboardBtn.style.opacity = this.keyboardMode ? '1' : '0.45';
+          this.dom.keyboardBtn.style.background = this.keyboardMode
+            ? 'linear-gradient(180deg, #ffe0b2 0%, #ffb74d 100%)'
+            : '';
+          this.sound.playClick();
+          this.dom.keyboardBtn.blur();
+        });
+        this.dom.keyboardBtn.style.opacity = '0.45';
+
+        // 3D 地鼠：指针跟随视角（视差倾斜）
+        this.dom.moleStage.addEventListener('pointermove', (e) => {
+          const r = this.dom.moleStage.getBoundingClientRect();
+          const px = (e.clientX - r.left) / r.width - 0.5;
+          const py = (e.clientY - r.top) / r.height - 0.5;
+          this.dom.mole3dBody.style.setProperty('--tilt-x', (px * 16).toFixed(1) + 'deg');
+          this.dom.mole3dBody.style.setProperty('--tilt-y', (-py * 8).toFixed(1) + 'deg');
+        });
+        this.dom.moleStage.addEventListener('pointerleave', () => {
+          this.dom.mole3dBody.style.setProperty('--tilt-x', '0deg');
+          this.dom.mole3dBody.style.setProperty('--tilt-y', '0deg');
+        });
+
+        this.dom.opBtns.forEach(btn => {
+          btn.addEventListener('click', () => {
+            this.sound.playClick();
+            this.dom.opBtns.forEach(b => b.classList.remove('op-active'));
+            btn.classList.add('op-active');
+            this.opType = btn.dataset.op;
+            this.updateSettingsSummary();
+            this.startLevel();
+            btn.blur();
+          });
+        });
+
+        this.dom.diffBtns.forEach(btn => {
+          btn.addEventListener('click', () => {
+            this.sound.playClick();
+            this.dom.diffBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            this.difficulty = parseInt(btn.dataset.diff, 10);
+            this.updateSettingsSummary();
+            this.startLevel();
+            btn.blur();
+          });
+        });
+
+        // 输入方向切换：从右到左（先个位）/ 从左到右（先高位）
+        this.dom.dirBtns.forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (this.inputDir === btn.dataset.dir) return;
+            this.sound.playClick();
+            this.dom.dirBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            this.inputDir = btn.dataset.dir;
+            // 方向切换后清空已输入，避免歧义
+            this.currentInput = '';
+            this.updateInputDisplay();
+            this.setMoleState('idle-taunt');
+            this.updateSettingsSummary();
+            this.updateInputTip();
+            btn.blur();
+          });
+        });
+
+        // 出场角色切换：地鼠 / 怪兽
+        this.dom.charBtns.forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (this.character === btn.dataset.char) return;
+            this.sound.playClick();
+            this.dom.charBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            this.setCharacter(btn.dataset.char);
+            btn.blur();
+          });
+        });
+
+        this.dom.audioBtn.addEventListener('click', () => {
+          this.sound.muted = !this.sound.muted;
+          this.dom.audioBtn.textContent = this.sound.muted ? '🔇' : '🔊';
+          if (!this.sound.muted) this.sound.playClick();
+          this.dom.audioBtn.blur();
+        });
+
+        this.dom.musicBtn.addEventListener('click', () => {
+          const muted = this.sound.toggleMusic();
+          this.dom.musicBtn.textContent = muted ? '🎵' : '🎵';
+          this.dom.musicBtn.style.opacity = muted ? '0.4' : '1';
+          if (!muted) this.sound.playClick();
+          this.dom.musicBtn.blur();
+        });
+
+        this.dom.restartBtn.addEventListener('click', () => {
+          this.sound.playClick();
+          this.startLevel();
+          this.dom.restartBtn.blur();
+        });
+
+        this.dom.carryDemoBtn.addEventListener('click', () => {
+          this.showCarryDemo();
+          this.dom.carryDemoBtn.blur();
+        });
+        this.dom.cdClose.addEventListener('click', () => {
+          this.closeCarryDemo();
+          this.dom.cdClose.blur();
+        });
+
+        this.dom.nextLevelBtn.addEventListener('click', () => {
+          this.sound.playClick();
+          this.dom.victoryModal.classList.remove('show');
+          this.startLevel();
+          this.dom.nextLevelBtn.blur();
+        });
+
+        this.dom.keypad.addEventListener('click', (e) => {
+          const btn = e.target.closest('.key-btn');
+          if (!btn || this.isLocked) return;
+          const key = btn.dataset.key;
+          this.addRipple(btn, e);
+          this.handleKeyInput(key);
+          btn.blur();
+        });
+
+        window.addEventListener('keydown', (e) => {
+          if (this.isLocked) return;
+          if (e.key >= '0' && e.key <= '9') {
+            if (e.preventDefault) e.preventDefault();
+            this.handleKeyInput(e.key);
+          } else if (e.key === 'Backspace') {
+            if (e.preventDefault) e.preventDefault();
+            this.handleKeyInput('BACK');
+          } else if (e.key === 'Enter') {
+            if (e.preventDefault) e.preventDefault();
+            this.handleKeyInput('ENTER');
+          } else if (e.key.toLowerCase() === 'c' || e.key === 'Escape') {
+            if (e.preventDefault) e.preventDefault();
+            this.handleKeyInput('C');
+          } else if (e.key.toLowerCase() === 'h') {
+            if (e.preventDefault) e.preventDefault();
+            this.showCarryDemo();
+          } else if (e.key === ' ') {
+            if (e.preventDefault) e.preventDefault();
+          }
+        });
+      }
+
+      addRipple(btn, e) {
+        const ripple = document.createElement('span');
+        ripple.className = 'key-ripple';
+        const rect = btn.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        ripple.style.width = ripple.style.height = size + 'px';
+        ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
+        ripple.style.top = (e.clientY - rect.top - size / 2) + 'px';
+        btn.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 400);
+      }
+
+      handleKeyInput(key) {
+        // 键盘模式：物理按键按下时提示条闪光
+        if (this.keyboardMode) {
+          this.dom.kbHint.classList.remove('key-flash');
+          void this.dom.kbHint.offsetWidth;
+          this.dom.kbHint.classList.add('key-flash');
+        }
+        if (key >= '0' && key <= '9') {
+          if (this.currentInput.length < 5) {
+            this.sound.playClick(parseInt(key, 10));
+            // rtl：新数字插到最左（个位在前）；ltr：追加到最右（高位在前）
+            this.currentInput = this.inputDir === 'rtl'
+              ? (key + this.currentInput)
+              : (this.currentInput + key);
+            this.updateInputDisplay(true);
+            this.setMoleState('nervous');
+          }
+        } else if (key === 'BACK') {
+          if (this.currentInput.length > 0) {
+            this.sound.playClick();
+            // 删除最近输入的那一位：rtl 删最左，ltr 删最右
+            this.currentInput = this.inputDir === 'rtl'
+              ? this.currentInput.slice(1)
+              : this.currentInput.slice(0, -1);
+            this.updateInputDisplay();
+            if (this.currentInput.length === 0) {
+              this.setMoleState('idle-taunt');
+            }
+          }
+        } else if (key === 'C') {
+          this.sound.playClick();
+          this.currentInput = '';
+          this.updateInputDisplay();
+          this.setMoleState('idle-taunt');
+        } else if (key === 'ENTER') {
+          this.submitAnswer();
+        }
+      }
+
+      updateInputDisplay(animate = false) {
+        if (animate) {
+          // 逐位弹出动画
+          const digits = this.currentInput.split('');
+          this.dom.answerText.innerHTML = digits.map((d, i) =>
+            `<span class="digit-pop" style="animation-delay:${i * 0.03}s">${d}</span>`
+          ).join('');
+        } else {
+          this.dom.answerText.textContent = this.currentInput;
+        }
+        this.dom.answerBox.classList.toggle('active', this.currentInput.length > 0);
+        // 有输入就举起锤子蓄势；输入清空则收起
+        this.dom.hammer.classList.toggle('raised', this.currentInput.length > 0 && !this.isLocked);
+      }
+
+      closeCarryDemo() {
+        this.dom.columnDemo.classList.remove('show');
+        this.dom.moleStage.classList.remove('demo-on');
+        if (this.demoTimers) {
+          this.demoTimers.forEach(clearTimeout);
+          this.demoTimers = [];
+        }
+      }
+
+      buildCarrySteps() {
+        const a = String(this.numA);
+        const b = String(this.numB);
+        const width = Math.max(a.length, b.length, String(this.correctAnswer).length);
+        const A = a.padStart(width, ' ');
+        const B = b.padStart(width, ' ');
+        const steps = [];
+        if (this.operator === '+') {
+          let carry = 0;
+          for (let i = width - 1; i >= 0; i--) {
+            const da = A[i] === ' ' ? 0 : +A[i];
+            const db = B[i] === ' ' ? 0 : +B[i];
+            const sum = da + db + carry;
+            steps.push({ col: i, da, db, carryIn: carry, sum, digit: sum % 10, carryOut: sum >= 10 ? 1 : 0 });
+            carry = sum >= 10 ? 1 : 0;
+          }
+        } else {
+          const orig = [...A].map(c => (c === ' ' ? 0 : +c));
+          const t = orig.slice();
+          const s = [...B].map(c => (c === ' ' ? 0 : +c));
+          for (let i = width - 1; i >= 0; i--) {
+            const need = s[i];
+            const da = orig[i];
+            const touched = t[i] !== orig[i]; // 本位已被右边借走 1
+            let top = t[i];
+            let borrowed = false;
+            if (top < need) {
+              let j = i - 1;
+              while (j >= 0 && t[j] === 0) { t[j] = 9; j--; }
+              if (j >= 0) t[j] -= 1;
+              top += 10;
+              borrowed = true;
+            }
+            steps.push({ col: i, da, db: need, touched, top, need, digit: top - need, borrowed });
+          }
+        }
+        return { A, B, width, steps };
+      }
+
+      showCarryDemo() {
+        if (this.isLocked) return;
+        this.closeCarryDemo();
+        this.sound.playClick();
+        this.demoTimers = [];
+
+        // 乘除法与混合运算暂不支持竖式进退位演示
+        if (this.operator2 || (this.operator !== '+' && this.operator !== '-')) {
+          this.dom.cdTitle.textContent = '💡 竖式演示';
+          this.dom.cdBoard.innerHTML = '';
+          this.dom.cdBubble.textContent = this.operator2
+            ? '混合运算要先算乘除、再算加减哦，竖式演示去加减法模式看吧~ 🐹'
+            : '乘除法暂时没有进退位演示哦，去试试加减法吧~ 🐹';
+          this.dom.columnDemo.classList.add('show');
+          this.demoTimers.push(setTimeout(() => this.closeCarryDemo(), 2600));
+          return;
+        }
+
+        const { A, B, width, steps } = this.buildCarrySteps();
+        const isAdd = this.operator === '+';
+        const hasEvent = steps.some(st => (isAdd ? st.carryOut : st.borrowed));
+        this.dom.cdTitle.textContent = hasEvent
+          ? (isAdd ? '💡 进位演示：满十进一' : '💡 退位演示：借一当十')
+          : '💡 竖式演示';
+
+        const colName = i => ['个位', '十位', '百位', '千位', '万位'][width - 1 - i] || '本位';
+        const rowHTML = (cellFn, opHTML) =>
+          `<div class="cd-row">${opHTML || '<span class="cd-op-slot"></span>'}${
+            Array.from({ length: width }, (_, i) => cellFn(i)).join('')
+          }</div>`;
+
+        this.dom.cdBoard.innerHTML =
+          rowHTML(i => `<span class="cd-cell cd-carry" data-col="${i}"></span>`) +
+          rowHTML(i => `<span class="cd-cell cd-a" data-col="${i}">${A[i].trim()}</span>`) +
+          rowHTML(i => `<span class="cd-cell cd-b" data-col="${i}">${B[i].trim()}</span>`,
+            `<span class="cd-op-slot cd-op">${this.operator}</span>`) +
+          `<div class="cd-underline"></div>` +
+          rowHTML(i => `<span class="cd-cell cd-res" data-col="${i}"></span>`);
+
+        const cells = this.dom.cdBoard.querySelectorAll('.cd-cell');
+        const cellAt = (row, col) => this.dom.cdBoard.querySelector(`.cd-${row}[data-col="${col}"]`);
+        const bubble = txt => { this.dom.cdBubble.textContent = txt; };
+
+        this.dom.columnDemo.classList.add('show');
+        this.dom.moleStage.classList.add('demo-on');
+
+        let t = 350;
+        steps.forEach(st => {
+          const i = st.col;
+          const name = colName(i);
+
+          // 1) 高亮当前列
+          this.demoTimers.push(setTimeout(() => {
+            cells.forEach(c => c.classList.remove('cd-active'));
+            cellAt('a', i).classList.add('cd-active');
+            cellAt('b', i).classList.add('cd-active');
+            this.sound.playClick();
+          }, t));
+
+          // 2) 讲解气泡
+          this.demoTimers.push(setTimeout(() => {
+            if (isAdd) {
+              if (st.carryIn && st.da === 0 && st.db === 0) {
+                bubble(`${name}：上一位进的 1 直接写下来`);
+              } else if (st.carryOut) {
+                bubble(`${name}：${st.da}+${st.db}${st.carryIn ? '+1(进位)' : ''}=${st.sum}，满十进一 → 写${st.digit}，向${colName(i - 1)}进 1 ⬅`);
+              } else if (st.carryIn) {
+                bubble(`${name}：${st.da}+${st.db}+1(进位)=${st.sum}，写${st.digit}`);
+              } else {
+                bubble(`${name}：${st.da}+${st.db}=${st.sum}，写${st.digit}`);
+              }
+            } else {
+              if (st.borrowed && st.touched) {
+                bubble(`${name}：${st.da}被借走 1 变 ${st.top - 10}，还不够减${st.db}，再借 1 当 10 → ${st.top}−${st.db}=${st.digit} ⬅`);
+              } else if (st.borrowed) {
+                bubble(`${name}：${st.da}不够减${st.db}，向${colName(i - 1)}借 1 当 10 → ${st.top}−${st.db}=${st.digit} ⬅`);
+              } else if (st.touched) {
+                const eff = st.da === 0 ? 9 : st.da - 1;
+                bubble(`${name}：${st.da}被借走 1 剩 ${eff}，${eff}−${st.db}=${st.digit}`);
+              } else {
+                bubble(`${name}：${st.da}−${st.db}=${st.digit}`);
+              }
+            }
+          }, t + 350));
+
+          // 3) 进位/退位标记
+          if (isAdd ? st.carryOut : st.borrowed) {
+            this.demoTimers.push(setTimeout(() => {
+              if (isAdd) {
+                const c = cellAt('carry', i - 1);
+                if (c) { c.textContent = '1'; c.classList.add('cd-mark'); }
+              } else {
+                const c1 = cellAt('carry', i);
+                if (c1) { c1.textContent = '+10'; c1.classList.add('cd-mark'); }
+                const c2 = cellAt('carry', i - 1);
+                if (c2) { c2.textContent = '−1'; c2.classList.add('cd-mark'); }
+              }
+              this.sound.playClick();
+            }, t + 750));
+          }
+
+          // 4) 写上结果位
+          this.demoTimers.push(setTimeout(() => {
+            const r = cellAt('res', i);
+            r.textContent = st.digit;
+            r.classList.add('on');
+          }, t + 1050));
+
+          t += 1500;
+        });
+
+        // 收尾
+        this.demoTimers.push(setTimeout(() => {
+          cells.forEach(c => c.classList.remove('cd-active'));
+          bubble(`🎉 算好啦！${A.trim()} ${this.operator} ${B.trim()} = ${this.correctAnswer}`);
+          this.setMoleState('idle-taunt');
+        }, t + 200));
+      }
+
+      startLevel() {
+        this.currentQuestionIdx = 1;
+        this.lives = 3;
+        this.combo = 0;
+        this.maxCombo = 0;
+        this.correctCount = 0;
+        this.fastCount = 0;
+        this.startTime = Date.now();
+        this.isLocked = false;
+        this.questionResults = [];
+
+        // 重置成就
+        Object.keys(this.achievements).forEach(k => {
+          this.achievements[k].unlocked = false;
+        });
+
+        this.initProgressDots();
+        this.updateProgressDots();
+        this.updateProgressBar();
+        this.updateAccuracy();
+        this.updateLivesDisplay();
+        this.updateComboDisplay();
+        this.nextQuestion();
+
+        // 自动开始背景音乐
+        if (!this.sound.musicMuted) {
+          this.sound.startBackgroundMusic();
+        }
+      }
+
+      updateLivesDisplay() {
+        let hearts = '';
+        for (let i = 0; i < 3; i++) {
+          if (i < this.lives) {
+            hearts += '<span class="heart-beat">❤️</span>';
+          } else {
+            hearts += '<span>🖤</span>';
+          }
+        }
+        this.dom.livesDisplay.innerHTML = hearts;
+      }
+
+      updateComboDisplay() {
+        if (this.combo >= 2) {
+          const comboBoost = 1 + Math.min(this.combo, 12) * 0.075;
+          this.dom.comboBadge.textContent = `🔥 x${this.combo} · 🔨${comboBoost.toFixed(1)}倍`;
+          this.dom.comboBadge.classList.add('show');
+        } else {
+          this.dom.comboBadge.classList.remove('show');
+        }
+      }
+
+      generateQuestion() {
+        // 四则混合：三操作数混合运算（先乘除后加减）
+        if (this.opType === 'all') {
+          this.generateMixedQuestion();
+          return;
+        }
+
+        // 单运算符题目：隐藏第三操作数
+        this.operator2 = null;
+        this.dom.numC.style.display = 'none';
+        this.dom.mathOp2.style.display = 'none';
+
+        let op = '+';
+        if (this.opType === 'addsub') {
+          op = Math.random() > 0.5 ? '+' : '-';
+        } else {
+          op = Math.random() > 0.5 ? '×' : '÷';
+        }
+
+        let a, b, ans;
+
+        if (op === '+') {
+          if (this.difficulty === 30) {
+            a = Math.floor(Math.random() * 20) + 1;
+            b = Math.floor(Math.random() * (30 - a)) + 1;
+          } else if (this.difficulty === 100) {
+            a = Math.floor(Math.random() * 70) + 10;
+            b = Math.floor(Math.random() * (100 - a)) + 5;
+          } else if (this.difficulty === 1000) {
+            a = Math.floor(Math.random() * 650) + 50;
+            b = Math.floor(Math.random() * (1000 - a)) + 30;
+          } else {
+            a = Math.floor(Math.random() * 6500) + 500;
+            b = Math.floor(Math.random() * (10000 - a)) + 300;
+          }
+          ans = a + b;
+        } else if (op === '-') {
+          if (this.difficulty === 30) {
+            a = Math.floor(Math.random() * 25) + 5;
+            b = Math.floor(Math.random() * a) + 1;
+          } else if (this.difficulty === 100) {
+            a = Math.floor(Math.random() * 80) + 15;
+            b = Math.floor(Math.random() * (a - 5)) + 3;
+          } else if (this.difficulty === 1000) {
+            a = Math.floor(Math.random() * 850) + 100;
+            b = Math.floor(Math.random() * (a - 40)) + 20;
+          } else {
+            a = Math.floor(Math.random() * 8500) + 1000;
+            b = Math.floor(Math.random() * (a - 400)) + 200;
+          }
+          ans = a - b;
+        } else if (op === '×') {
+          if (this.difficulty === 30) {
+            a = Math.floor(Math.random() * 5) + 2;
+            b = Math.floor(Math.random() * Math.floor(30 / a)) + 1;
+          } else if (this.difficulty === 100) {
+            a = Math.floor(Math.random() * 8) + 2;
+            b = Math.floor(Math.random() * Math.min(12, Math.floor(100 / a))) + 2;
+          } else if (this.difficulty === 1000) {
+            a = Math.floor(Math.random() * 80) + 12;
+            b = Math.floor(Math.random() * 8) + 2;
+          } else {
+            a = Math.floor(Math.random() * 200) + 25;
+            b = Math.floor(Math.random() * 20) + 3;
+          }
+          ans = a * b;
+        } else if (op === '÷') {
+          let divisor, quotient;
+          if (this.difficulty === 30) {
+            divisor = Math.floor(Math.random() * 5) + 2;
+            quotient = Math.floor(Math.random() * Math.floor(30 / divisor)) + 1;
+          } else if (this.difficulty === 100) {
+            divisor = Math.floor(Math.random() * 8) + 2;
+            quotient = Math.floor(Math.random() * Math.min(12, Math.floor(100 / divisor))) + 2;
+          } else if (this.difficulty === 1000) {
+            divisor = Math.floor(Math.random() * 8) + 2;
+            quotient = Math.floor(Math.random() * 90) + 10;
+          } else {
+            divisor = Math.floor(Math.random() * 20) + 3;
+            quotient = Math.floor(Math.random() * 150) + 20;
+          }
+          a = divisor * quotient;
+          b = divisor;
+          ans = quotient;
+        }
+
+        this.numA = a;
+        this.numB = b;
+        this.operator = op;
+        this.correctAnswer = ans;
+
+        this.dom.numA.textContent = this.numA;
+        this.dom.numB.textContent = this.numB;
+        this.dom.mathOp.textContent = this.operator;
+
+        // 数字弹出动画
+        this.dom.numA.classList.remove('pop');
+        this.dom.numB.classList.remove('pop');
+        void this.dom.numA.offsetWidth;
+        this.dom.numA.classList.add('pop');
+        this.dom.numB.classList.add('pop');
+      }
+
+      // 四则混合运算题：三个操作数、两个运算符，需按"先乘除后加减"计算
+      // 全部结果（含中间结果）保证为非负整数且不超过当前难度范围
+      generateMixedQuestion() {
+        const D = this.difficulty;
+        const rnd = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+        // 四种结构：纯加减连算 / a ± b×c / a×b ± c / 乘除连算
+        const shape = ['addsub', 'muladd', 'addmul', 'muldiv'][rnd(0, 3)];
+        let a, b, c, op1, op2, ans;
+
+        for (let tries = 0; tries < 80; tries++) {
+          if (shape === 'addsub') {
+            // 同级运算，从左往右：a op1 b op2 c
+            op1 = Math.random() < 0.5 ? '+' : '-';
+            op2 = Math.random() < 0.5 ? '+' : '-';
+            a = rnd(Math.max(2, Math.floor(D * 0.15)), Math.floor(D * 0.6));
+            b = rnd(1, Math.max(2, Math.floor(D * 0.3)));
+            c = rnd(1, Math.max(2, Math.floor(D * 0.3)));
+            const s1 = op1 === '+' ? a + b : a - b;
+            if (s1 < 0) continue;
+            ans = op2 === '+' ? s1 + c : s1 - c;
+            if (ans < 0 || ans > D) continue;
+          } else if (shape === 'muladd') {
+            // 先算 b×c，再加减：a op1 b×c
+            op1 = Math.random() < 0.5 ? '+' : '-';
+            op2 = '×';
+            b = rnd(2, Math.max(3, Math.floor(Math.sqrt(D))));
+            c = rnd(2, Math.max(3, Math.floor(D / b / 3)));
+            const P = b * c;
+            if (P > Math.floor(D * 0.7)) continue;
+            if (op1 === '+') {
+              a = rnd(1, Math.max(2, D - P));
+              ans = a + P;
+            } else {
+              if (D - P < 2) continue;
+              a = rnd(P + 1, D);
+              ans = a - P;
+            }
+          } else if (shape === 'addmul') {
+            // 先算 a×b，再加减：a×b op1 c
+            op1 = '×';
+            op2 = Math.random() < 0.5 ? '+' : '-';
+            a = rnd(2, Math.max(3, Math.floor(Math.sqrt(D))));
+            b = rnd(2, Math.max(3, Math.floor(D / a / 3)));
+            const P = a * b;
+            if (P > Math.floor(D * 0.8)) continue;
+            if (op2 === '+') {
+              if (D - P < 1) continue;
+              c = rnd(1, D - P);
+              ans = P + c;
+            } else {
+              if (P < 2) continue;
+              c = rnd(1, P);
+              ans = P - c;
+            }
+          } else {
+            // 乘除连算：a×b÷c 或 a÷b×c（保证整除、中间结果在范围内）
+            if (Math.random() < 0.5) {
+              op1 = '×'; op2 = '÷';
+              a = rnd(2, Math.max(3, Math.floor(Math.sqrt(D))));
+              c = rnd(2, 9);
+              const kMax = Math.floor(D / (a * c));
+              if (kMax < 1) continue;
+              b = c * rnd(1, kMax);   // b 是 c 的倍数 → a×b÷c 整除
+              ans = a * (b / c);
+              if (ans < 1) continue;
+            } else {
+              op1 = '÷'; op2 = '×';
+              b = rnd(2, 9);
+              const qMax = Math.floor(D / b);
+              if (qMax < 1) continue;
+              const q = rnd(1, qMax);
+              a = b * q;               // a÷b 整除
+              const cMax = Math.floor(D / q);
+              if (cMax < 2) continue;
+              c = rnd(2, cMax);
+              ans = q * c;
+              if (ans > D) continue;
+            }
+          }
+
+          // 全部约束通过，出题
+          this.numA = a;
+          this.numB = b;
+          this.numC = c;
+          this.operator = op1;
+          this.operator2 = op2;
+          this.correctAnswer = ans;
+
+          this.dom.numA.textContent = a;
+          this.dom.numB.textContent = b;
+          this.dom.numC.textContent = c;
+          this.dom.mathOp.textContent = op1;
+          this.dom.mathOp2.textContent = op2;
+          this.dom.numC.style.display = '';
+          this.dom.mathOp2.style.display = '';
+
+          this.dom.numA.classList.remove('pop');
+          this.dom.numB.classList.remove('pop');
+          this.dom.numC.classList.remove('pop');
+          void this.dom.numA.offsetWidth;
+          this.dom.numA.classList.add('pop');
+          this.dom.numB.classList.add('pop');
+          this.dom.numC.classList.add('pop');
+          return;
+        }
+
+        // 兜底（理论走不到）：退化为范围内简单加法
+        this.operator2 = null;
+        this.dom.numC.style.display = 'none';
+        this.dom.mathOp2.style.display = 'none';
+        this.numA = rnd(1, Math.max(2, D - 1));
+        this.numB = rnd(1, Math.max(2, D - this.numA));
+        this.numC = null;
+        this.operator = '+';
+        this.correctAnswer = this.numA + this.numB;
+        this.dom.numA.textContent = this.numA;
+        this.dom.numB.textContent = this.numB;
+        this.dom.mathOp.textContent = '+';
+      }
+
+      nextQuestion() {
+        this.closeCarryDemo();
+        this.currentInput = '';
+        this.updateInputDisplay();
+        this.dom.answerBox.className = 'answer-box active';
+        this.dom.speedBadge.textContent = '⚡ 准备...';
+        this.dom.speedBadge.classList.remove('sss');
+        this.setMoleState('idle-taunt');
+        this.generateQuestion();
+        this.questionStartTime = Date.now();
+        this.isLocked = false;
+        this.updateProgressDots();
+        this.updateProgressBar();
+      }
+
+      submitAnswer() {
+        if (this.currentInput === '' || this.isLocked) return;
+        this.closeCarryDemo();
+        if (document.activeElement && document.activeElement.blur) {
+          document.activeElement.blur();
+        }
+        if (this.dom.controlPanel) {
+          this.dom.controlPanel.classList.add('collapsed');
+        }
+        const userAns = parseInt(this.currentInput, 10);
+        this.isLocked = true;
+
+        if (userAns === this.correctAnswer) {
+          this.handleCorrect();
+        } else {
+          this.handleWrong();
+        }
+      }
+
+      spawnCoins(count = 14) {
+        this.dom.coinFountain.innerHTML = '';
+        this.dom.coinFountain.classList.add('show');
+        const icons = ['🪙', '⭐', '💎', '✨', '🎯', '👑', '🌈', '💖'];
+        for (let i = 0; i < count; i++) {
+          const coin = document.createElement('div');
+          coin.className = 'fountain-coin';
+          coin.textContent = icons[Math.floor(Math.random() * icons.length)];
+          const angle = Math.random() * Math.PI * 2;
+          const dist = 60 + Math.random() * 100;
+          coin.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+          coin.style.setProperty('--ty', `${Math.sin(angle) * dist - 55}px`);
+          this.dom.coinFountain.appendChild(coin);
+        }
+        setTimeout(() => {
+          this.dom.coinFountain.classList.remove('show');
+        }, 750);
+      }
+
+      showPraise() {
+        const quote = this.praiseQuotes[Math.floor(Math.random() * this.praiseQuotes.length)];
+        this.dom.praiseBubble.textContent = quote;
+        this.dom.praiseBubble.classList.remove('show');
+        void this.dom.praiseBubble.offsetWidth;
+        this.dom.praiseBubble.classList.add('show');
+      }
+
+      showAchievement(key) {
+        const ach = this.achievements[key];
+        if (!ach || ach.unlocked) return;
+        ach.unlocked = true;
+        this.dom.achievementToast.textContent = ach.msg;
+        this.dom.achievementToast.classList.remove('show');
+        void this.dom.achievementToast.offsetWidth;
+        this.dom.achievementToast.classList.add('show');
+        this.sound.playMilestone();
+      }
+
+      handleCorrect() {
+        const timeTaken = (Date.now() - this.questionStartTime) / 1000;
+        this.correctCount++;
+        this.combo++;
+        if (this.combo > this.maxCombo) this.maxCombo = this.combo;
+        this.updateComboDisplay();
+        this.updateAccuracy();
+        this.questionResults[this.currentQuestionIdx - 1] = 'correct';
+
+        const isMonster = this.character === 'monster';
+        this.updateWeaponTier();
+
+        // 速度等级
+        let speedTier = 'A';
+        let tierScale = 1.0;
+        if (timeTaken <= 2.5) {
+          speedTier = 'SSS';
+          tierScale = 1.5;
+          this.fastCount++;
+          this.showAchievement('firstSSS');
+        } else if (timeTaken <= 4.8) {
+          speedTier = 'S';
+          tierScale = 1.22;
+        } else {
+          speedTier = 'A';
+          tierScale = 1.0;
+        }
+
+        // 斩击/打击文案
+        let bangText = '';
+        if (isMonster) {
+          if (this.combo >= 5) {
+            bangText = `👑 灭世神罚斩 SSS! DRAGON SLAYER! (${timeTaken.toFixed(1)}s)`;
+          } else if (this.combo >= 3) {
+            bangText = `⚡ 雷霆破灭斩! S (${timeTaken.toFixed(1)}s)`;
+          } else {
+            bangText = `🔥 烈焰斩击! 命中! (${timeTaken.toFixed(1)}s)`;
+          }
+        } else {
+          if (speedTier === 'SSS') {
+            bangText = `⚡ 神速秒杀! SSS (${timeTaken.toFixed(1)}s)`;
+          } else if (speedTier === 'S') {
+            bangText = `🔥 极速击破! S (${timeTaken.toFixed(1)}s)`;
+          } else {
+            bangText = `👍 命中! (${timeTaken.toFixed(1)}s)`;
+          }
+          if (this.combo >= 5) {
+            bangText = `👑 GODLIKE x${this.combo}! ` + bangText;
+          } else if (this.combo >= 3) {
+            bangText = `⚡ MEGA COMBO x${this.combo}! ` + bangText;
+          }
+        }
+
+        // 武器尺寸加成
+        const comboBoost = 1 + Math.min(this.combo, 12) * (isMonster ? 0.095 : 0.075);
+        const hammerScale = Math.min(tierScale * comboBoost, 2.9);
+
+        // 成就检查
+        if (this.correctCount === 1) this.showAchievement('firstCorrect');
+        if (this.combo === 3) this.showAchievement('combo3');
+        if (this.combo === 5) this.showAchievement('combo5');
+        if (this.combo === 10) this.showAchievement('combo10');
+
+        document.documentElement.style.setProperty('--hammer-scale', hammerScale);
+        this.dom.speedBadge.textContent = speedTier === 'SSS' ? `⚡ SSS ${timeTaken.toFixed(1)}s` : `⏱️ ${timeTaken.toFixed(1)}s`;
+        this.dom.speedBadge.classList.toggle('sss', speedTier === 'SSS');
+
+        // 速度线
+        this.dom.speedLines.classList.add('active');
+        setTimeout(() => {
+          this.dom.speedLines.classList.remove('active');
+        }, speedTier === 'SSS' ? 600 : 450);
+
+        // 金币/宝石爆出
+        this.spawnCoins(speedTier === 'SSS' ? 24 : 14);
+
+        // 鼓励弹幕
+        this.showPraise();
+
+        // 视觉反馈
+        this.dom.answerBox.className = 'answer-box correct';
+
+        // 音效播放
+        if (isMonster) {
+          this.sound.playSwordSwing();
+          this.sound.playDragonSlash(speedTier, this.combo);
+          this.sound.playChime(this.combo);
+          if (this.combo >= 3 || speedTier === 'SSS') {
+            setTimeout(() => this.sound.playDragonRoar(), 120);
+          }
+        } else {
+          this.sound.playBang(speedTier, this.combo);
+          this.sound.playChime(this.combo);
+        }
+
+        // 斩击光刃弧光与同心能量环
+        if (isMonster) {
+          if (this.dom.slashArc) {
+            if (this.dom.slashPath) {
+              const gradId = this.combo >= 3 ? 'url(#slashThunderGrad)' : 'url(#slashFireGrad)';
+              this.dom.slashPath.setAttribute('fill', gradId);
+            }
+            this.dom.slashArc.classList.remove('show');
+            void this.dom.slashArc.offsetWidth;
+            this.dom.slashArc.classList.add('show');
+            setTimeout(() => this.dom.slashArc && this.dom.slashArc.classList.remove('show'), 380);
+          }
+          if (this.dom.shockwaveRing) {
+            this.dom.shockwaveRing.classList.remove('show');
+            void this.dom.shockwaveRing.offsetWidth;
+            this.dom.shockwaveRing.classList.add('show');
+            setTimeout(() => this.dom.shockwaveRing && this.dom.shockwaveRing.classList.remove('show'), 520);
+          }
+        }
+
+        // 打击动画与40ms卡肉顿挫
+        if (this.combo >= 3) {
+          this.setMoleState('combo-barrage');
+          this.dom.hammer.classList.remove('strike', 'barrage-strike', 'raised');
+          void this.dom.hammer.offsetWidth;
+          this.dom.hammer.classList.add('barrage-strike');
+          if (isMonster) {
+            setTimeout(() => this.sound.playDragonSlash(speedTier, this.combo), 220);
+            setTimeout(() => this.sound.playDragonSlash(speedTier, this.combo), 440);
+          } else {
+            setTimeout(() => this.sound.playBang(speedTier, this.combo), 220);
+            setTimeout(() => this.sound.playBang(speedTier, this.combo), 440);
+          }
+        } else {
+          this.setMoleState('hit');
+          this.dom.hammer.classList.remove('strike', 'barrage-strike', 'raised');
+          void this.dom.hammer.offsetWidth;
+          this.dom.hammer.classList.add('strike');
+        }
+
+        // 40ms 卡肉顿挫停顿 (Hit Freeze)
+        if (isMonster && this.dom.mole) {
+          this.dom.mole.classList.add('hit-freeze');
+          setTimeout(() => {
+            if (this.dom.mole) this.dom.mole.classList.remove('hit-freeze');
+          }, 45);
+        }
+
+        // 斩击暴击文字
+        this.dom.bangFx.textContent = bangText;
+        this.dom.bangFx.classList.remove('show');
+        void this.dom.bangFx.offsetWidth;
+        this.dom.bangFx.classList.add('show');
+
+        // 屏幕狂震
+        this.dom.root.classList.remove('shake-screen', 'shake-screen-dragon');
+        void this.dom.root.offsetWidth;
+        this.dom.root.classList.add(isMonster ? 'shake-screen-dragon' : 'shake-screen');
+
+        setTimeout(() => {
+          if (this.currentQuestionIdx >= this.totalQuestions) {
+            this.showVictory();
+          } else {
+            this.currentQuestionIdx++;
+            this.nextQuestion();
+          }
+        }, this.combo >= 3 ? 1150 : 980);
+      }
+
+      handleWrong() {
+        this.combo = 0;
+        this.updateComboDisplay();
+        this.updateWeaponTier();
+        this.lives--;
+        this.updateLivesDisplay();
+        this.questionResults[this.currentQuestionIdx - 1] = 'wrong';
+        this.updateProgressDots();
+
+        this.dom.answerBox.className = 'answer-box wrong';
+        this.setMoleState('taunt-wrong');
+        this.dom.hammer.classList.remove('raised');
+        this.sound.playTease();
+
+        // 显示正确答案
+        this.dom.bangFx.textContent = `答案: ${this.correctAnswer}`;
+        this.dom.bangFx.classList.remove('show');
+        void this.dom.bangFx.offsetWidth;
+        this.dom.bangFx.classList.add('show');
+
+        setTimeout(() => {
+          if (this.lives <= 0) {
+            this.showGameOver();
+          } else {
+            this.currentQuestionIdx++;
+            if (this.currentQuestionIdx > this.totalQuestions) {
+              this.showVictory();
+            } else {
+              this.nextQuestion();
+            }
+          }
+        }, 1300);
+      }
+
+      setMoleState(state) {
+        const mon = this.character === 'monster';
+        this.dom.mole.className = `mole-character ${mon ? 'monster-mode' : ''} ${state}`.replace(/\s+/g, ' ').trim();
+        if (this.dom.dragonBossWrapper) {
+          this.dom.dragonBossWrapper.className = `dragon-boss-wrapper ${state}`;
+        }
+        this.dom.dizzyStars.classList.toggle('show', state === 'hit' || state === 'combo-barrage');
+        this.dom.sweatDrop.classList.toggle('show', state === 'taunt-wrong' || state === 'nervous');
+
+        // 恶龙狂暴巨浪喷火吐息管理
+        if (mon && this.dom.dragonFireBreath) {
+          if (state === 'taunt-wrong') {
+            this.dom.dragonFireBreath.classList.remove('show');
+            void this.dom.dragonFireBreath.offsetWidth;
+            this.dom.dragonFireBreath.classList.add('show');
+            this.sound.playFireBreath();
+            setTimeout(() => {
+              if (this.dom.dragonFireBreath) this.dom.dragonFireBreath.classList.remove('show');
+            }, 1150);
+          } else if (state === 'idle-taunt' && Math.random() < 0.4) {
+            this.dom.dragonFireBreath.classList.remove('show');
+            void this.dom.dragonFireBreath.offsetWidth;
+            this.dom.dragonFireBreath.classList.add('show');
+            this.sound.playFireBreath();
+            setTimeout(() => {
+              if (this.dom.dragonFireBreath) this.dom.dragonFireBreath.classList.remove('show');
+            }, 1150);
+          } else if (state === 'hit' || state === 'combo-barrage') {
+            this.dom.dragonFireBreath.classList.remove('show');
+          }
+        }
+
+        // 按当前角色取五官引用
+        const eyesTaunting = mon ? this.dom.monEyesTaunting : this.dom.eyesTaunting;
+        const eyesNervous = mon ? this.dom.monEyesNervous : this.dom.eyesNervous;
+        const eyesHit = mon ? this.dom.monEyesHit : this.dom.eyesHit;
+        const eyesTauntWrong = mon ? this.dom.monEyesTauntWrong : this.dom.eyesTauntWrong;
+        const mouthSmirk = mon ? this.dom.monMouthSmirk : this.dom.mouthSmirk;
+        const mouthO = mon ? this.dom.monMouthO : this.dom.mouthO;
+        const mouthHit = mon ? this.dom.monMouthHit : this.dom.mouthHit;
+        const mouthTauntWrong = mon ? this.dom.monMouthTauntWrong : this.dom.mouthTauntWrong;
+
+        if (state === 'idle-taunt') {
+          const pool = mon ? this.monsterTauntQuotes : this.tauntQuotes;
+          const quote = pool[Math.floor(Math.random() * pool.length)];
+          this.dom.tauntBubble.textContent = quote;
+          this.dom.tauntBubble.style.display = 'block';
+        } else if (state === 'nervous') {
+          const pool = mon ? this.monsterNervousQuotes : this.nervousQuotes;
+          const quote = pool[Math.floor(Math.random() * pool.length)];
+          this.dom.tauntBubble.textContent = quote;
+          this.dom.tauntBubble.style.display = 'block';
+        } else {
+          this.dom.tauntBubble.style.display = 'none';
+        }
+
+        if (eyesTaunting) eyesTaunting.style.display = state === 'idle-taunt' ? 'block' : 'none';
+        if (eyesNervous) eyesNervous.style.display = state === 'nervous' ? 'block' : 'none';
+        if (eyesHit) eyesHit.style.display = (state === 'hit' || state === 'combo-barrage') ? 'block' : 'none';
+        if (eyesTauntWrong) eyesTauntWrong.style.display = state === 'taunt-wrong' ? 'block' : 'none';
+
+        if (mouthSmirk) mouthSmirk.style.display = state === 'idle-taunt' ? 'block' : 'none';
+        if (mouthO) mouthO.style.display = state === 'nervous' ? 'block' : 'none';
+        if (mouthHit) mouthHit.style.display = (state === 'hit' || state === 'combo-barrage') ? 'block' : 'none';
+        if (mouthTauntWrong) mouthTauntWrong.style.display = state === 'taunt-wrong' ? 'block' : 'none';
+      }
+
+      showVictory() {
+        const timeSpent = Math.round((Date.now() - this.startTime) / 1000);
+        const accuracy = Math.round((this.correctCount / this.totalQuestions) * 100);
+
+        // 检查零失误成就
+        if (this.lives === 3) {
+          this.showAchievement('noMiss');
+        }
+
+        this.dom.modalTitle.textContent = '🎉 闯关大胜利！';
+        let stars = '⭐⭐⭐';
+        let starCount = 3;
+        if (this.lives === 2) { stars = '⭐⭐'; starCount = 2; }
+        if (this.lives === 1) { stars = '⭐'; starCount = 1; }
+        this.dom.modalStars.textContent = stars;
+
+        // 鼓励语
+        this.dom.modalEncourage.textContent = this.victoryEncourages[starCount] || '继续挑战，越来越快！';
+
+        const opNameMap = { addsub: '加减法', muldiv: '乘除法', all: '四则混合' };
+        this.dom.resOpType.textContent = opNameMap[this.opType] || '加减法';
+        this.dom.resDiff.textContent = `${this.difficulty}以内`;
+        this.dom.resFastCount.textContent = `${this.fastCount} 次 (SSS)`;
+        this.dom.resTime.textContent = `${timeSpent} 秒`;
+        this.dom.resAcc.textContent = `${accuracy}% (${this.correctCount}/${this.totalQuestions})`;
+        this.dom.resCombo.textContent = `${this.maxCombo} 连击`;
+        this.dom.nextLevelBtn.textContent = '🎉 再来一轮挑战！';
+
+        // 更新最后一个进度点
+        this.updateProgressDots();
+        this.dom.progressFill.style.width = '100%';
+
+        this.dom.victoryModal.classList.add('show');
+        this.sound.playVictoryFanfare();
+        this.fireworks.start(5000);
+      }
+
+      showGameOver() {
+        this.dom.modalTitle.textContent = '💪 再接再厉！';
+        this.dom.modalStars.textContent = '🌟';
+        this.dom.modalEncourage.textContent = '没关系，多练习几次就会越来越快！加油！';
+        const opNameMap = { addsub: '加减法', muldiv: '乘除法', all: '四则混合' };
+        this.dom.resOpType.textContent = opNameMap[this.opType] || '加减法';
+        this.dom.resDiff.textContent = `${this.difficulty}以内`;
+        this.dom.resFastCount.textContent = `${this.fastCount} 次 (SSS)`;
+        this.dom.resTime.textContent = `${Math.round((Date.now() - this.startTime) / 1000)} 秒`;
+        this.dom.resAcc.textContent = `${this.correctCount}/${this.totalQuestions}`;
+        this.dom.resCombo.textContent = `${this.maxCombo} 连击`;
+        this.dom.nextLevelBtn.textContent = '🔄 重新挑战本关';
+
+        this.dom.victoryModal.classList.add('show');
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      new MathMoleGame();
+
+      // 注册 PWA Service Worker（支持离线运行）
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(err => {
+          console.warn('SW registration failed:', err);
+        });
+      }
+    });
+  </script>
+</body>
+</html>

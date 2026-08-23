@@ -1,0 +1,2094 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>🐹 趣味数学打地鼠口算大作战 (连击巨锤版)</title>
+  <style>
+    :root {
+      --primary-color: #ff9800;
+      --primary-dark: #e65100;
+      --accent-color: #4caf50;
+      --accent-dark: #2e7d32;
+      --danger-color: #f44336;
+      --bg-sky-top: #29b6f6;
+      --bg-sky-bottom: #81d4fa;
+      --grass-green: #66bb6a;
+      --grass-dark: #2e7d32;
+      --card-bg: rgba(255, 255, 255, 0.96);
+      --font-family: 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+      --hammer-scale: 1.0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font-family);
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 20%, #e1f5fe 0%, #4fc3f7 45%, #388e3c 85%, #1b5e20 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-x: hidden;
+      color: #333;
+      perspective: 1200px;
+    }
+
+    /* 漫画速度线背景 */
+    .speed-lines {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      background: repeating-conic-gradient(from 0deg, rgba(255, 235, 59, 0.35) 0deg 4deg, transparent 4deg 12deg);
+      opacity: 0;
+      z-index: 8;
+      transition: opacity 0.1s ease;
+    }
+
+    .speed-lines.active {
+      opacity: 1;
+      animation: spinSpeed 0.35s linear infinite;
+    }
+
+    @keyframes spinSpeed {
+      from { transform: scale(1.1) rotate(0deg); }
+      to { transform: scale(1.1) rotate(15deg); }
+    }
+
+    /* 游戏主容器 */
+    .game-container {
+      width: 100%;
+      max-width: 530px;
+      height: 100dvh;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 8px 14px 14px;
+      position: relative;
+      z-index: 10;
+      transform-style: preserve-3d;
+    }
+
+    @media (min-width: 600px) and (min-height: 700px) {
+      .game-container {
+        height: auto;
+        min-height: 710px;
+        max-height: 890px;
+        border-radius: 34px;
+        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4), 0 0 0 6px rgba(255, 255, 255, 0.9), inset 0 2px 8px rgba(255, 255, 255, 0.9);
+        background: linear-gradient(180deg, #81d4fa 0%, #e1f5fe 45%, #aed581 45%, #558b2f 100%);
+        overflow: hidden;
+        padding: 12px 18px 18px;
+        transform: rotateX(2deg);
+      }
+    }
+
+    /* 顶部信息栏 */
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card-bg);
+      padding: 8px 14px;
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15), inset 0 2px 0 #fff;
+      backdrop-filter: blur(10px);
+      border: 2px solid #ffffff;
+      transform: translateZ(20px);
+    }
+
+    .title-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #e65100;
+      text-shadow: 0 1px 1px rgba(255,255,255,0.8);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: linear-gradient(180deg, #ffffff 0%, #e0e0e0 100%);
+      border: 2px solid #fff;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.15), inset 0 1px 0 #fff;
+      transition: all 0.12s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .icon-btn:active {
+      transform: translateY(2px) scale(0.92);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+
+    /* 运算模式与难度选择区 */
+    .control-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin: 6px 0 4px;
+      transform: translateZ(15px);
+    }
+
+    .pill-group {
+      display: flex;
+      justify-content: space-between;
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 4px;
+      border-radius: 16px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08), inset 0 1px 2px rgba(0,0,0,0.05);
+      backdrop-filter: blur(6px);
+    }
+
+    .pill-btn {
+      flex: 1;
+      border: none;
+      padding: 6px 0;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #546e7a;
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .pill-btn.active {
+      background: linear-gradient(180deg, #ff7043 0%, #d84315 100%);
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(216, 67, 21, 0.4), inset 0 1px 0 rgba(255,255,255,0.4);
+      transform: scale(1.03) translateZ(10px);
+    }
+
+    .pill-btn.op-active {
+      background: linear-gradient(180deg, #42a5f5 0%, #1565c0 100%);
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(21, 101, 192, 0.4), inset 0 1px 0 rgba(255,255,255,0.4);
+      transform: scale(1.03) translateZ(10px);
+    }
+
+    /* 关卡状态栏 (进度 & 速度倒计时 & 连击 & 生命值) */
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 12px;
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 14px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+      border: 1.5px solid #fff;
+      transform: translateZ(25px);
+    }
+
+    .progress-info {
+      color: #0d47a1;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* 速度评价动态徽章 */
+    .speed-badge {
+      background: linear-gradient(135deg, #ffd600, #ff6d00);
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 0.76rem;
+      font-weight: 900;
+      box-shadow: 0 2px 6px rgba(255, 109, 0, 0.4);
+      text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    }
+
+    .combo-badge {
+      background: linear-gradient(135deg, #ff1744, #ff9100);
+      color: white;
+      padding: 3px 12px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 900;
+      box-shadow: 0 4px 12px rgba(255, 23, 68, 0.5);
+      opacity: 0;
+      transform: scale(0.5);
+      transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .combo-badge.show {
+      opacity: 1;
+      transform: scale(1.05);
+      animation: comboFlame 0.6s infinite alternate ease-in-out;
+    }
+
+    @keyframes comboFlame {
+      from { filter: drop-shadow(0 0 4px #ff5722); transform: scale(1.05); }
+      to { filter: drop-shadow(0 0 14px #ffeb3b); transform: scale(1.18); }
+    }
+
+    .lives-info {
+      display: flex;
+      gap: 3px;
+      font-size: 1.05rem;
+    }
+
+    /* ================= 3D 地鼠舞台与超夸张动效 ================= */
+    .mole-stage {
+      position: relative;
+      height: clamp(140px, 22vh, 185px);
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      margin-top: 2px;
+      perspective: 1000px;
+      transform-style: preserve-3d;
+    }
+
+    /* 挑衅气泡 */
+    .taunt-bubble {
+      position: absolute;
+      top: -16px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.9) translateZ(60px);
+      background: #ffffff;
+      padding: 6px 15px;
+      border-radius: 22px;
+      font-size: 0.88rem;
+      font-weight: 900;
+      color: #d84315;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.22), inset 0 2px 0 #fff;
+      border: 3px solid #ff9800;
+      white-space: nowrap;
+      z-index: 10;
+      pointer-events: none;
+      animation: bubbleFloat 2s infinite ease-in-out;
+    }
+
+    .taunt-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 10px 8px 0;
+      border-style: solid;
+      border-color: #ff9800 transparent;
+      display: block;
+      width: 0;
+    }
+
+    .taunt-bubble::before {
+      content: '';
+      position: absolute;
+      bottom: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 6px 5px 0;
+      border-style: solid;
+      border-color: #ffffff transparent;
+      display: block;
+      width: 0;
+      z-index: 1;
+    }
+
+    @keyframes bubbleFloat {
+      0%, 100% { transform: translateX(-50%) translateY(0) scale(1); }
+      50% { transform: translateX(-50%) translateY(-7px) scale(1.05); }
+    }
+
+    /* 3D 洞穴与泥土丘 */
+    .hole-wrapper {
+      position: relative;
+      width: 240px;
+      height: 110px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      transform-style: preserve-3d;
+    }
+
+    .dirt-mound {
+      position: absolute;
+      bottom: 0;
+      width: 240px;
+      height: 70px;
+      background: radial-gradient(ellipse at center, #6d4c41 0%, #3e2723 75%, #1b0000 100%);
+      border-radius: 50% 50% 40% 40% / 60% 60% 30% 30%;
+      box-shadow: inset 0 10px 20px rgba(0,0,0,0.7), 0 14px 28px rgba(0,0,0,0.45);
+      z-index: 2;
+      transform: translateZ(20px);
+    }
+
+    .hole-rim {
+      position: absolute;
+      bottom: 26px;
+      width: 185px;
+      height: 52px;
+      background: #1c0e09;
+      border-radius: 50%;
+      box-shadow: inset 0 18px 30px #000, 0 4px 10px rgba(0,0,0,0.7);
+      z-index: 1;
+      transform: translateZ(5px);
+    }
+
+    .grass-front {
+      position: absolute;
+      bottom: -6px;
+      width: 260px;
+      height: 40px;
+      z-index: 5;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.35));
+      transform: translateZ(35px);
+    }
+
+    /* 金币喷泉 */
+    .coin-fountain {
+      position: absolute;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100px;
+      height: 100px;
+      pointer-events: none;
+      z-index: 16;
+      display: none;
+    }
+
+    .coin-fountain.show {
+      display: block;
+    }
+
+    .fountain-coin {
+      position: absolute;
+      font-size: 1.6rem;
+      animation: coinBurst 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+    }
+
+    @keyframes coinBurst {
+      0% { transform: translate(0, 0) scale(0.5) rotate(0deg); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(1.2) rotate(360deg); opacity: 0; }
+    }
+
+    /* 地鼠主角本体 (SVG) */
+    .mole-character {
+      position: absolute;
+      bottom: 30px;
+      width: 135px;
+      height: 145px;
+      z-index: 3;
+      transform-origin: bottom center;
+      transform-style: preserve-3d;
+      transform: translateZ(12px);
+      transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    /* 挑衅狂舞 (未作答状态) */
+    .mole-character.idle-taunt {
+      animation: moleProvokeWild 2.2s infinite ease-in-out;
+    }
+
+    .mole-character.nervous {
+      animation: moleNervousShake 0.15s infinite ease-in-out;
+    }
+
+    .mole-character.hit {
+      animation: molePancakeSquash 0.65s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+    }
+
+    .mole-character.combo-barrage {
+      animation: moleBarrageShake 0.8s ease-out forwards;
+    }
+
+    .mole-character.taunt-wrong {
+      animation: moleWrongTease 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes moleProvokeWild {
+      0% { transform: translateZ(12px) translateY(0) rotate(0deg); }
+      20% { transform: translateZ(18px) translateY(-14px) rotate(-10deg) scale(1.08); }
+      40% { transform: translateZ(12px) translateY(-2px) rotate(4deg); }
+      60% { transform: translateZ(18px) translateY(-14px) rotate(10deg) scale(1.08); }
+      80% { transform: translateZ(12px) translateY(-6px) rotate(-4deg); }
+      100% { transform: translateZ(12px) translateY(0) rotate(0deg); }
+    }
+
+    @keyframes moleNervousShake {
+      0%, 100% { transform: translateZ(12px) translateX(0) rotate(0deg); }
+      25% { transform: translateZ(12px) translateX(-3px) rotate(-2deg); }
+      75% { transform: translateZ(12px) translateX(3px) rotate(2deg); }
+    }
+
+    /* 💥 砸成扁平纸片动效 */
+    @keyframes molePancakeSquash {
+      0% { transform: translateZ(12px) translateY(0) scale(1); }
+      15% { transform: translateZ(30px) translateY(28px) scale(1.65, 0.25); }
+      40% { transform: translateZ(20px) translateY(14px) scale(1.3, 0.6); }
+      70% { transform: translateZ(15px) translateY(6px) scale(1.1, 0.85); }
+      100% { transform: translateZ(12px) translateY(0) scale(1); }
+    }
+
+    /* 连击连环受击 */
+    @keyframes moleBarrageShake {
+      0% { transform: translateZ(30px) translateY(28px) scale(1.7, 0.22); }
+      25% { transform: translateZ(25px) translateY(15px) scale(1.4, 0.5) rotate(-5deg); }
+      50% { transform: translateZ(30px) translateY(28px) scale(1.8, 0.2) rotate(5deg); }
+      75% { transform: translateZ(20px) translateY(10px) scale(1.3, 0.7); }
+      100% { transform: translateZ(12px) translateY(0) scale(1); }
+    }
+
+    @keyframes moleWrongTease {
+      0% { transform: translateZ(12px) translateY(0) rotate(0deg); }
+      20% { transform: translateZ(35px) translateY(-42px) rotate(-14deg) scale(1.2); }
+      45% { transform: translateZ(35px) translateY(-42px) rotate(14deg) scale(1.2); }
+      70% { transform: translateZ(25px) translateY(-25px) rotate(-8deg) scale(1.1); }
+      85% { transform: translateZ(18px) translateY(-10px) rotate(5deg); }
+      100% { transform: translateZ(12px) translateY(0) rotate(0deg) scale(1); }
+    }
+
+    /* 旋转小鸭子 + 星星 */
+    .dizzy-stars {
+      position: absolute;
+      top: -24px;
+      left: 10px;
+      width: 115px;
+      height: 44px;
+      display: none;
+      z-index: 7;
+      transform: translateZ(45px);
+    }
+
+    .dizzy-stars.show {
+      display: block;
+      animation: spinDucks 0.5s linear infinite;
+    }
+
+    @keyframes spinDucks {
+      0% { transform: translateZ(45px) rotate(0deg) scale(0.9); }
+      50% { transform: translateZ(60px) rotate(180deg) scale(1.25); }
+      100% { transform: translateZ(45px) rotate(360deg) scale(0.9); }
+    }
+
+    .sweat-drop {
+      position: absolute;
+      top: 15px;
+      right: 10px;
+      width: 26px;
+      height: 26px;
+      display: none;
+      z-index: 6;
+      animation: sweatSlide 0.6s ease-out;
+      transform: translateZ(35px);
+    }
+
+    .sweat-drop.show {
+      display: block;
+    }
+
+    @keyframes sweatSlide {
+      0% { transform: translateZ(35px) translateY(-12px) scale(0); opacity: 0; }
+      50% { transform: translateZ(45px) translateY(0) scale(1.3); opacity: 1; }
+      100% { transform: translateZ(35px) translateY(16px) scale(0.8); opacity: 0; }
+    }
+
+    /* 3D 黄金巨锤 (支持根据作答速度动态缩放大小) */
+    .hammer-wrapper {
+      position: absolute;
+      top: -45px;
+      right: 25px;
+      width: 145px;
+      height: 145px;
+      z-index: 12;
+      pointer-events: none;
+      transform-origin: 90% 90%;
+      transform: rotate(40deg) scale(0) translateZ(80px);
+      opacity: 0;
+      filter: drop-shadow(0 18px 22px rgba(0,0,0,0.6));
+    }
+
+    .hammer-wrapper.strike {
+      animation: hammerWildSmash 0.42s cubic-bezier(0.15, 0.9, 0.2, 1) forwards;
+    }
+
+    .hammer-wrapper.barrage-strike {
+      animation: hammerMultiBarrage 0.8s ease-out forwards;
+    }
+
+    @keyframes hammerWildSmash {
+      0% {
+        opacity: 1;
+        transform: translate3d(70px, -70px, 140px) rotate3d(1, 1, 0, 55deg) scale(calc(var(--hammer-scale) * 1.15));
+      }
+      35% {
+        opacity: 1;
+        transform: translate3d(-60px, 55px, 30px) rotate3d(0, 0, 1, -45deg) scale(calc(var(--hammer-scale) * 1.3));
+      }
+      70% {
+        opacity: 1;
+        transform: translate3d(-45px, 40px, 15px) rotate3d(0, 0, 1, -30deg) scale(calc(var(--hammer-scale) * 1.1));
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(-10px, 10px, 0px) rotate(15deg) scale(0.7);
+      }
+    }
+
+    /* 连击狂暴多重砸击 */
+    @keyframes hammerMultiBarrage {
+      0% { opacity: 1; transform: translate3d(60px, -50px, 120px) rotate(45deg) scale(var(--hammer-scale)); }
+      20% { opacity: 1; transform: translate3d(-60px, 50px, 20px) rotate(-40deg) scale(calc(var(--hammer-scale) * 1.25)); }
+      40% { opacity: 1; transform: translate3d(40px, -40px, 100px) rotate(35deg) scale(var(--hammer-scale)); }
+      60% { opacity: 1; transform: translate3d(-65px, 55px, 20px) rotate(-45deg) scale(calc(var(--hammer-scale) * 1.35)); }
+      80% { opacity: 1; transform: translate3d(20px, -20px, 80px) rotate(20deg) scale(var(--hammer-scale)); }
+      100% { opacity: 0; transform: translate3d(-10px, 10px, 0px) rotate(15deg) scale(0.7); }
+    }
+
+    /* BANG! 爆裂文字 (超大 3D 漫画弹跳) */
+    .bang-fx {
+      position: absolute;
+      top: 15px;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0) translateZ(90px);
+      font-size: 2.7rem;
+      font-weight: 900;
+      color: #ffff00;
+      text-shadow: 0 0 20px #ff1744, 4px 4px 0 #b71c1c, -4px -4px 0 #b71c1c, 0 8px 16px rgba(0,0,0,0.7);
+      z-index: 15;
+      pointer-events: none;
+      letter-spacing: 4px;
+      white-space: nowrap;
+    }
+
+    .bang-fx.show {
+      animation: bangPopWild 0.55s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    @keyframes bangPopWild {
+      0% { transform: translate(-50%, -10%) scale(0) rotate(-20deg) translateZ(0); opacity: 0; }
+      35% { transform: translate(-50%, -60%) scale(1.6) rotate(8deg) translateZ(120px); opacity: 1; }
+      100% { transform: translate(-50%, -95%) scale(0.9) rotate(0deg) translateZ(40px); opacity: 0; }
+    }
+
+    /* 强烈震屏动画 */
+    .shake-screen {
+      animation: screenShock 0.35s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    @keyframes screenShock {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      15% { transform: translate3d(-12px, 8px, 0) rotate(-1deg); }
+      30% { transform: translate3d(12px, -8px, 0) rotate(1deg); }
+      45% { transform: translate3d(-8px, 5px, 0); }
+      60% { transform: translate3d(8px, -5px, 0); }
+      75% { transform: translate3d(-4px, 2px, 0); }
+    }
+
+    /* ================= 3D 数学题目区域 (支持从个位向前输入) ================= */
+    .math-card {
+      background: var(--card-bg);
+      border-radius: 24px;
+      padding: 8px 16px 10px;
+      box-shadow: 0 14px 30px rgba(0,0,0,0.18), inset 0 2px 0 #fff;
+      backdrop-filter: blur(12px);
+      text-align: center;
+      margin: 4px 0;
+      border: 3px solid #ffffff;
+      transform: translateZ(30px);
+    }
+
+    .equation-display {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: #2c3e50;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .num-part {
+      letter-spacing: 1px;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .operator-part {
+      color: #e65100;
+      text-shadow: 0 2px 4px rgba(230, 81, 0, 0.2);
+    }
+
+    /* 答案输入框：光标在左侧，支持从个位向高位往前输入 */
+    .answer-box {
+      min-width: 96px;
+      height: 50px;
+      background: #f1f8e9;
+      border: 3px dashed #8bc34a;
+      border-radius: 16px;
+      display: inline-flex;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 0 12px;
+      color: #2e7d32;
+      font-size: 2.2rem;
+      font-weight: 900;
+      position: relative;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.06);
+    }
+
+    .answer-box.active {
+      border-color: #ff9800;
+      background: #fff8e1;
+      box-shadow: 0 0 16px rgba(255, 152, 0, 0.45), inset 0 2px 4px rgba(0,0,0,0.05);
+      transform: scale(1.02);
+    }
+
+    .answer-box.correct {
+      background: #c8e6c9;
+      border-color: #4caf50;
+      border-style: solid;
+      transform: scale(1.08) translateZ(15px);
+      box-shadow: 0 8px 20px rgba(76, 175, 80, 0.4);
+    }
+
+    .answer-box.wrong {
+      background: #ffcdd2;
+      border-color: #f44336;
+      border-style: solid;
+      animation: wrongShake 0.4s ease-in-out;
+    }
+
+    @keyframes wrongShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-10px); }
+      50% { transform: translateX(10px); }
+      75% { transform: translateX(-6px); }
+    }
+
+    .cursor-blink {
+      display: inline-block;
+      width: 3.5px;
+      height: 30px;
+      background: #ff9800;
+      margin-right: 3px;
+      animation: cursorBlink 0.8s infinite;
+    }
+
+    @keyframes cursorBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    .tip-text {
+      font-size: 0.78rem;
+      color: #e65100;
+      margin-top: 3px;
+      font-weight: 700;
+      background: #fff3e0;
+      padding: 3px 8px;
+      border-radius: 8px;
+      display: inline-block;
+    }
+
+    /* ================= 3D 虚拟数字键盘 ================= */
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-top: 2px;
+      transform: translateZ(25px);
+    }
+
+    .key-btn {
+      background: linear-gradient(180deg, #ffffff 0%, #eceff1 100%);
+      border: 2px solid #ffffff;
+      border-radius: 16px;
+      height: clamp(38px, 6.0vh, 50px);
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: #37474f;
+      box-shadow: 0 5px 0 #b0bec5, 0 8px 14px rgba(0,0,0,0.12), inset 0 1px 0 #fff;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: all 0.08s ease;
+      touch-action: manipulation;
+      position: relative;
+    }
+
+    .key-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #b0bec5, 0 3px 6px rgba(0,0,0,0.15);
+      background: #cfd8dc;
+    }
+
+    .key-btn.action-clear {
+      background: linear-gradient(180deg, #ffebee 0%, #ffcdd2 100%);
+      color: #c62828;
+      font-size: 1.05rem;
+      box-shadow: 0 5px 0 #ef9a9a, 0 8px 14px rgba(244,67,54,0.15), inset 0 1px 0 #fff;
+    }
+
+    .key-btn.action-clear:active {
+      box-shadow: 0 1px 0 #ef9a9a;
+    }
+
+    .key-btn.action-backspace {
+      background: linear-gradient(180deg, #fff3e0 0%, #ffe0b2 100%);
+      color: #e65100;
+      font-size: 1.25rem;
+      box-shadow: 0 5px 0 #ffcc80, 0 8px 14px rgba(255,152,0,0.15), inset 0 1px 0 #fff;
+    }
+
+    .key-btn.action-backspace:active {
+      box-shadow: 0 1px 0 #ffcc80;
+    }
+
+    .key-btn.action-submit {
+      grid-column: span 3;
+      height: clamp(42px, 6.5vh, 52px);
+      background: linear-gradient(180deg, #4caf50 0%, #2e7d32 100%);
+      color: #fff;
+      font-size: 1.25rem;
+      box-shadow: 0 6px 0 #1b5e20, 0 10px 20px rgba(76,175,80,0.4), inset 0 1px 0 rgba(255,255,255,0.4);
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 2px solid #a5d6a7;
+    }
+
+    .key-btn.action-submit:active {
+      transform: translateY(5px);
+      box-shadow: 0 1px 0 #1b5e20, 0 3px 8px rgba(76,175,80,0.3);
+    }
+
+    /* ================= 烟花画布与胜利弹窗 ================= */
+    #fireworksCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 99;
+      display: none;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(8px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+      padding: 20px;
+      perspective: 1000px;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+      animation: modalFadeIn 0.3s ease-out;
+    }
+
+    @keyframes modalFadeIn {
+      from { opacity: 0; transform: scale(0.85) rotateX(10deg); }
+      to { opacity: 1; transform: scale(1) rotateX(0deg); }
+    }
+
+    .modal-card {
+      background: linear-gradient(180deg, #ffffff 0%, #fff8e1 100%);
+      border-radius: 32px;
+      padding: 26px 22px 22px;
+      width: 100%;
+      max-width: 390px;
+      text-align: center;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.4), inset 0 2px 0 #fff;
+      position: relative;
+      border: 5px solid #ffca28;
+      transform: translateZ(50px);
+    }
+
+    .modal-trophy {
+      font-size: 4.2rem;
+      margin-bottom: 6px;
+      animation: trophyBounce 1s infinite alternate ease-in-out;
+      filter: drop-shadow(0 10px 15px rgba(255, 193, 7, 0.5));
+    }
+
+    @keyframes trophyBounce {
+      from { transform: translateY(0) rotate(-6deg); }
+      to { transform: translateY(-12px) rotate(6deg); }
+    }
+
+    .modal-title {
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: #d84315;
+      margin-bottom: 4px;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .modal-stars {
+      font-size: 2.3rem;
+      color: #ffb300;
+      margin-bottom: 10px;
+      letter-spacing: 4px;
+      filter: drop-shadow(0 4px 6px rgba(255, 179, 0, 0.4));
+    }
+
+    .modal-stats {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 12px;
+      margin-bottom: 18px;
+      font-size: 0.95rem;
+      line-height: 1.75;
+      color: #555;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05), inset 0 1px 2px rgba(0,0,0,0.04);
+      border: 1.5px solid #ffe082;
+    }
+
+    .modal-stats strong {
+      color: #2e7d32;
+      font-size: 1.1rem;
+    }
+
+    .modal-btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #ff9800 0%, #e65100 100%);
+      color: #fff;
+      font-size: 1.25rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #bf360c, 0 10px 20px rgba(230,81,0,0.4), inset 0 1px 0 rgba(255,255,255,0.4);
+      transition: all 0.1s ease;
+      border: 2px solid #ffcc80;
+    }
+
+    .modal-btn:active {
+      transform: translateY(5px);
+      box-shadow: 0 1px 0 #bf360c;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 漫画暴击速度线 -->
+  <div class="speed-lines" id="speedLines"></div>
+
+  <!-- 全屏物理烟花画布 -->
+  <canvas id="fireworksCanvas"></canvas>
+
+  <div class="game-container" id="gameRoot">
+
+    <!-- 顶部状态栏 -->
+    <header class="header-bar">
+      <div class="title-badge">
+        <span>🔨</span>
+        <span>数学打地鼠</span>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="audioToggleBtn" title="声音开关">🔊</button>
+        <button class="icon-btn" id="restartBtn" title="重新开始本关">🔄</button>
+      </div>
+    </header>
+
+    <!-- 运算类型与难度选择区 -->
+    <section class="control-panel">
+      <!-- 运算类型选择器 (加减法 / 乘除法 / 混合四则) -->
+      <div class="pill-group" id="opSelector">
+        <button class="pill-btn op-active" data-op="addsub">➕➖ 加减法</button>
+        <button class="pill-btn" data-op="muldiv">✖️➗ 乘除法</button>
+        <button class="pill-btn" data-op="all">✨ 四则混合</button>
+      </div>
+
+      <!-- 难度级别选择 -->
+      <div class="pill-group" id="diffSelector">
+        <button class="pill-btn active" data-diff="30">30以内</button>
+        <button class="pill-btn" data-diff="100">100以内</button>
+        <button class="pill-btn" data-diff="1000">1000以内</button>
+        <button class="pill-btn" data-diff="10000">10000以内</button>
+      </div>
+    </section>
+
+    <!-- 关卡状态栏 -->
+    <div class="status-bar">
+      <div class="progress-info">
+        <span>🎯 题:</span>
+        <span id="questionNum">1</span>/10
+      </div>
+      <div class="speed-badge" id="speedBadge">⚡ 思考中...</div>
+      <div class="combo-badge" id="comboBadge">🔥 COMBO x2</div>
+      <div class="lives-info" id="livesDisplay">
+        <span>❤️</span><span>❤️</span><span>❤️</span>
+      </div>
+    </div>
+
+    <!-- 打地鼠舞台中心 (3D 超夸张动效区) -->
+    <main class="mole-stage">
+      <div class="bang-fx" id="bangFx">💥 BANG!</div>
+      
+      <!-- 挑衅气泡 (未完成答案前显示) -->
+      <div class="taunt-bubble" id="tauntBubble">💭 算不出来了吧~ 😜</div>
+
+      <!-- 金币大喷泉 -->
+      <div class="coin-fountain" id="coinFountain"></div>
+
+      <!-- 3D 黄金火箭重锤 (支持连击狂暴与巨型神速锤) -->
+      <div class="hammer-wrapper" id="hammerWrapper">
+        <svg viewBox="0 0 130 130" width="100%" height="100%">
+          <defs>
+            <linearGradient id="goldHead" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fff59d" />
+              <stop offset="30%" stop-color="#fbc02d" />
+              <stop offset="70%" stop-color="#f57f17" />
+              <stop offset="100%" stop-color="#ff6f00" />
+            </linearGradient>
+            <linearGradient id="woodHandle" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#8d6e63" />
+              <stop offset="50%" stop-color="#d7ccc8" />
+              <stop offset="100%" stop-color="#4e342e" />
+            </linearGradient>
+            <linearGradient id="metalRim" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="100%" stop-color="#90a4ae" />
+            </linearGradient>
+            <linearGradient id="fireFlame" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0%" stop-color="#ff1744" />
+              <stop offset="60%" stop-color="#ff9100" />
+              <stop offset="100%" stop-color="#ffff00" />
+            </linearGradient>
+          </defs>
+          <!-- 锤尾喷射尾焰 -->
+          <polygon points="56,120 48,132 58,126 64,136 70,126 80,132 72,120" fill="url(#fireFlame)" />
+          
+          <!-- 锤柄 -->
+          <rect x="56" y="40" width="16" height="80" rx="8" fill="url(#woodHandle)" stroke="#3e2723" stroke-width="3" />
+          <rect x="53" y="90" width="22" height="6" rx="3" fill="#ffb300" stroke="#3e2723" stroke-width="2" />
+          <rect x="53" y="102" width="22" height="6" rx="3" fill="#ffb300" stroke="#3e2723" stroke-width="2" />
+          
+          <!-- 锤头主体 -->
+          <rect x="20" y="12" width="88" height="36" rx="10" fill="url(#goldHead)" stroke="#d84315" stroke-width="4" />
+          <!-- 左右金属撞击面 -->
+          <rect x="12" y="16" width="12" height="28" rx="4" fill="url(#metalRim)" stroke="#263238" stroke-width="2.5" />
+          <rect x="104" y="16" width="12" height="28" rx="4" fill="url(#metalRim)" stroke="#263238" stroke-width="2.5" />
+          <!-- 3D 顶部高光 -->
+          <line x1="28" y1="17" x2="100" y2="17" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.95" />
+          <!-- 力量星芒徽章 -->
+          <polygon points="64,18 67,27 76,28 69,34 71,43 64,38 57,43 59,34 52,28 61,27" fill="#ffffff" stroke="#e65100" stroke-width="1.5" />
+        </svg>
+      </div>
+
+      <!-- 地洞与草丛容器 -->
+      <div class="hole-wrapper">
+        <div class="hole-rim"></div>
+
+        <!-- 地鼠角色 SVG -->
+        <div class="mole-character idle-taunt" id="moleCharacter">
+          <!-- 旋转小鸭子 + 星星 (眩晕) -->
+          <div class="dizzy-stars" id="dizzyStars">
+            <svg viewBox="0 0 115 44" width="100%" height="100%">
+              <circle cx="20" cy="18" r="9" fill="#ffd600" stroke="#ff6f00" stroke-width="1.5" />
+              <polygon points="12,18 5,20 12,23" fill="#ff3d00" />
+              <circle cx="23" cy="15" r="2" fill="#000" />
+              <polygon points="58,6 61,14 69,15 63,20 65,28 58,23 51,28 53,20 47,15 55,14" fill="#ffea00" stroke="#ff6f00" stroke-width="1.5" />
+              <circle cx="95" cy="18" r="9" fill="#ffd600" stroke="#ff6f00" stroke-width="1.5" />
+              <polygon points="103,18 110,20 103,23" fill="#ff3d00" />
+              <circle cx="92" cy="15" r="2" fill="#000" />
+            </svg>
+          </div>
+
+          <!-- 冷汗水滴 -->
+          <div class="sweat-drop" id="sweatDrop">
+            <svg viewBox="0 0 24 24" width="100%" height="100%">
+              <path d="M12 2 C12 2, 4 12, 4 16 C4 20.4, 7.6 24, 12 24 C16.4 24, 20 20.4, 20 16 C20 12, 12 2, 12 2 Z" fill="#29b6f6" stroke="#01579b" stroke-width="1.5" />
+            </svg>
+          </div>
+
+          <svg viewBox="0 0 135 145" width="100%" height="100%">
+            <defs>
+              <radialGradient id="moleSkin3D" cx="50%" cy="40%" r="60%">
+                <stop offset="0%" stop-color="#b26a3c" />
+                <stop offset="65%" stop-color="#7a4120" />
+                <stop offset="100%" stop-color="#4e260e" />
+              </radialGradient>
+              <radialGradient id="moleBelly3D" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ffe0b2" />
+                <stop offset="80%" stop-color="#ffb74d" />
+                <stop offset="100%" stop-color="#f57c00" />
+              </radialGradient>
+            </defs>
+
+            <!-- 耳朵 -->
+            <ellipse cx="28" cy="42" rx="15" ry="13" fill="#5d2f16" />
+            <ellipse cx="28" cy="42" rx="10" ry="8" fill="#ffab91" />
+            <ellipse cx="106" cy="42" rx="15" ry="13" fill="#5d2f16" />
+            <ellipse cx="106" cy="42" rx="10" ry="8" fill="#ffab91" />
+
+            <!-- 身体与大脑袋 -->
+            <path d="M 22 135 C 18 70, 30 25, 67 25 C 104 25, 116 70, 112 135 Z" fill="url(#moleSkin3D)" />
+            <ellipse cx="67" cy="102" rx="36" ry="30" fill="url(#moleBelly3D)" />
+
+            <!-- 腮红 -->
+            <circle cx="36" cy="74" r="10" fill="#ff8a80" opacity="0.75" />
+            <circle cx="98" cy="74" r="10" fill="#ff8a80" opacity="0.75" />
+
+            <!-- 眉毛 -->
+            <g id="moleEyebrows">
+              <path id="browLeft" d="M 38 42 Q 46 37 54 43" stroke="#3e2723" stroke-width="4" stroke-linecap="round" fill="none" />
+              <path id="browRight" d="M 80 47 Q 88 42 96 46" stroke="#3e2723" stroke-width="4" stroke-linecap="round" fill="none" />
+            </g>
+
+            <!-- 眼睛组 -->
+            <g id="moleEyesTaunting">
+              <ellipse cx="46" cy="58" rx="8" ry="9" fill="#212121" />
+              <circle cx="44" cy="54" r="3" fill="#fff" />
+              <ellipse cx="88" cy="58" rx="8" ry="9" fill="#212121" />
+              <circle cx="86" cy="54" r="3" fill="#fff" />
+            </g>
+
+            <g id="moleEyesNervous" style="display: none;">
+              <ellipse cx="46" cy="57" rx="10" ry="12" fill="#fff" stroke="#212121" stroke-width="3" />
+              <circle cx="46" cy="57" r="4.5" fill="#212121" />
+              <ellipse cx="88" cy="57" rx="10" ry="12" fill="#fff" stroke="#212121" stroke-width="3" />
+              <circle cx="88" cy="57" r="4.5" fill="#212121" />
+            </g>
+
+            <g id="moleEyesHit" style="display: none;">
+              <path d="M 38 58 Q 46 48 54 58 Q 46 68 40 58" stroke="#212121" stroke-width="4" fill="none" />
+              <path d="M 80 58 Q 88 48 96 58 Q 88 68 82 58" stroke="#212121" stroke-width="4" fill="none" />
+            </g>
+
+            <g id="moleEyesTauntWrong" style="display: none;">
+              <path d="M 38 58 Q 46 50 54 58" stroke="#212121" stroke-width="4.5" stroke-linecap="round" fill="none" />
+              <ellipse cx="88" cy="58" rx="11" ry="12" fill="#212121" />
+              <circle cx="85" cy="54" r="4.5" fill="#fff" />
+            </g>
+
+            <!-- 鼻子 -->
+            <ellipse cx="67" cy="69" rx="11" ry="8" fill="#d84315" />
+            <ellipse cx="65" cy="67" rx="4" ry="2.5" fill="#ffccbc" />
+
+            <!-- 嘴巴组 -->
+            <g id="moleMouthSmirk">
+              <path d="M 58 77 Q 67 86 78 76" stroke="#3e2723" stroke-width="3.5" fill="none" stroke-linecap="round" />
+              <rect x="64" y="77" width="6" height="5" rx="1.5" fill="#fff" stroke="#3e2723" stroke-width="1.2" />
+            </g>
+
+            <g id="moleMouthO" style="display: none;">
+              <ellipse cx="67" cy="80" rx="5" ry="6" fill="#3e2723" />
+            </g>
+
+            <g id="moleMouthHit" style="display: none;">
+              <path d="M 54 84 Q 67 73 80 84" stroke="#3e2723" stroke-width="4" fill="none" stroke-linecap="round" />
+            </g>
+
+            <g id="moleMouthTauntWrong" style="display: none;">
+              <path d="M 54 76 Q 67 82 80 76" stroke="#3e2723" stroke-width="3.5" fill="none" stroke-linecap="round" />
+              <path d="M 58 78 C 55 104, 79 104, 76 78 Z" fill="#ff1744" stroke="#c2185b" stroke-width="3" />
+              <line x1="67" y1="79" x2="67" y2="95" stroke="#d50000" stroke-width="2.5" />
+            </g>
+
+            <!-- 胡须 -->
+            <line x1="18" y1="67" x2="38" y2="70" stroke="#3e2723" stroke-width="2.5" stroke-linecap="round" />
+            <line x1="20" y1="76" x2="37" y2="75" stroke="#3e2723" stroke-width="2.5" stroke-linecap="round" />
+            <line x1="116" y1="67" x2="96" y2="70" stroke="#3e2723" stroke-width="2.5" stroke-linecap="round" />
+            <line x1="114" y1="76" x2="97" y2="75" stroke="#3e2723" stroke-width="2.5" stroke-linecap="round" />
+
+            <!-- 挑衅招手小爪子 -->
+            <g id="moleHandsTaunt">
+              <ellipse cx="32" cy="116" rx="11" ry="9" fill="#ffab91" stroke="#5d2f16" stroke-width="2.5" />
+              <ellipse cx="102" cy="116" rx="11" ry="9" fill="#ffab91" stroke="#5d2f16" stroke-width="2.5" />
+            </g>
+          </svg>
+        </div>
+
+        <div class="dirt-mound"></div>
+
+        <!-- 洞口前 3D 草丛装饰 -->
+        <svg class="grass-front" viewBox="0 0 260 40">
+          <path d="M 10 40 Q 25 10 40 40 Q 55 5 70 40 Q 95 12 120 40 Q 155 5 190 40 Q 220 10 240 40 Q 255 18 260 40 Z" fill="#558b2f" />
+          <path d="M 20 40 Q 32 18 45 40 Q 80 14 105 40 Q 135 10 165 40 Q 195 16 230 40 Z" fill="#7cb342" />
+        </svg>
+      </div>
+    </main>
+
+    <!-- 3D 数学题目与答案展示区 (从个位开始向前输入) -->
+    <section class="math-card">
+      <div class="equation-display">
+        <span class="num-part" id="numA">18</span>
+        <span class="operator-part" id="mathOp">+</span>
+        <span class="num-part" id="numB">7</span>
+        <span>=</span>
+        <!-- 答案框：光标在最左侧，新数字从左侧推入 (个位在最右) -->
+        <div class="answer-box active" id="answerBox">
+          <span class="cursor-blink" id="cursorBlink"></span>
+          <span id="answerText"></span>
+        </div>
+      </div>
+      <div class="tip-text">👈 答案从个位向高位输入（先算个位直接输入，再算十位往前排）</div>
+    </section>
+
+    <!-- 3D 虚拟按键面板 -->
+    <footer class="keypad-grid" id="keypad">
+      <button class="key-btn" data-key="1">1</button>
+      <button class="key-btn" data-key="2">2</button>
+      <button class="key-btn" data-key="3">3</button>
+      <button class="key-btn" data-key="4">4</button>
+      <button class="key-btn" data-key="5">5</button>
+      <button class="key-btn" data-key="6">6</button>
+      <button class="key-btn" data-key="7">7</button>
+      <button class="key-btn" data-key="8">8</button>
+      <button class="key-btn" data-key="9">9</button>
+      <button class="key-btn action-clear" data-key="C">清空</button>
+      <button class="key-btn" data-key="0">0</button>
+      <button class="key-btn action-backspace" data-key="BACK">⌫</button>
+      <button class="key-btn action-submit" data-key="ENTER">🔨 确认打击！</button>
+    </footer>
+
+  </div>
+
+  <!-- 关卡胜利/结算弹窗 -->
+  <div class="modal-overlay" id="victoryModal">
+    <div class="modal-card">
+      <div class="modal-trophy">🏆</div>
+      <h2 class="modal-title" id="modalTitle">闯关大胜利！</h2>
+      <div class="modal-stars" id="modalStars">⭐⭐⭐</div>
+      <div class="modal-stats" id="modalStats">
+        <div>运算模式: <strong id="resOpType">加减法</strong></div>
+        <div>难度级别: <strong id="resDiff">30以内</strong></div>
+        <div>神速秒杀: <strong id="resFastCount">0 次 (SSS)</strong> ⚡</div>
+        <div>通关耗时: <strong id="resTime">18 秒</strong></div>
+        <div>正确率: <strong id="resAcc">100%</strong></div>
+        <div>最大连击: <strong id="resCombo">10 连击</strong> 🔥</div>
+      </div>
+      <button class="modal-btn" id="nextLevelBtn">🎉 进入下一关</button>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================
+       1. 纯前端 Web Audio API 声音合成引擎
+       ========================================================== */
+    class SoundFXEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      initContext() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) {
+            this.ctx = new AudioContext();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      // 💥 超重低音 BANG! 爆裂打击 (音量与震撼度随速度等级增强)
+      playBang(speedTier = 'S', comboCount = 1) {
+        if (this.muted) return;
+        this.initContext();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        const baseFreq = speedTier === 'SSS' ? 320 : (speedTier === 'S' ? 260 : 200);
+        const osc = this.ctx.createOscillator();
+        const oscGain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(baseFreq + comboCount * 12, now);
+        osc.frequency.exponentialRampToValueAtTime(22, now + 0.45);
+
+        oscGain.gain.setValueAtTime(1.0, now);
+        oscGain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
+
+        osc.connect(oscGain);
+        oscGain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.45);
+
+        // 街机重拳碎裂白噪音
+        const bufferSize = this.ctx.sampleRate * 0.22;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(speedTier === 'SSS' ? 2200 : 1600, now);
+        filter.frequency.exponentialRampToValueAtTime(80, now + 0.22);
+
+        const noiseGain = this.ctx.createGain();
+        noiseGain.gain.setValueAtTime(0.95, now);
+        noiseGain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
+
+        noise.connect(filter);
+        filter.connect(noiseGain);
+        noiseGain.connect(this.ctx.destination);
+
+        noise.start(now);
+      }
+
+      // 😜 做鬼脸音效
+      playTease() {
+        if (this.muted) return;
+        this.initContext();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+
+        osc.frequency.setValueAtTime(550, now);
+        osc.frequency.linearRampToValueAtTime(180, now + 0.1);
+        osc.frequency.linearRampToValueAtTime(480, now + 0.2);
+        osc.frequency.linearRampToValueAtTime(160, now + 0.3);
+        osc.frequency.linearRampToValueAtTime(600, now + 0.4);
+        osc.frequency.linearRampToValueAtTime(120, now + 0.55);
+
+        gain.gain.setValueAtTime(0.45, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.55);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + 0.55);
+      }
+
+      // 清脆连击提示音
+      playChime() {
+        if (this.muted) return;
+        this.initContext();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+
+        notes.forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.05);
+
+          gain.gain.setValueAtTime(0, now + idx * 0.05);
+          gain.gain.linearRampToValueAtTime(0.35, now + idx * 0.05 + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.05 + 0.3);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+
+          osc.start(now + idx * 0.05);
+          osc.stop(now + idx * 0.05 + 0.3);
+        });
+      }
+
+      playClick() {
+        if (this.muted) return;
+        this.initContext();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(700, now);
+        osc.frequency.exponentialRampToValueAtTime(220, now + 0.05);
+
+        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.05);
+      }
+
+      playVictoryFanfare() {
+        if (this.muted) return;
+        this.initContext();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const melody = [
+          { f: 523.25, d: 0.14 },
+          { f: 659.25, d: 0.14 },
+          { f: 783.99, d: 0.14 },
+          { f: 1046.50, d: 0.48 }
+        ];
+
+        let offset = 0;
+        melody.forEach(m => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(m.f, now + offset);
+
+          gain.gain.setValueAtTime(0.28, now + offset);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + offset + m.d);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+
+          osc.start(now + offset);
+          osc.stop(now + offset + m.d);
+          offset += m.d;
+        });
+      }
+
+      playFirework() {
+        if (this.muted) return;
+        this.initContext();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(1300, now + 0.3);
+
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.linearRampToValueAtTime(0.01, now + 0.3);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.3);
+
+        setTimeout(() => {
+          if (this.muted || !this.ctx) return;
+          const boomNow = this.ctx.currentTime;
+          const boomOsc = this.ctx.createOscillator();
+          const boomGain = this.ctx.createGain();
+          boomOsc.type = 'triangle';
+          boomOsc.frequency.setValueAtTime(160, boomNow);
+          boomOsc.frequency.exponentialRampToValueAtTime(26, boomNow + 0.45);
+
+          boomGain.gain.setValueAtTime(0.7, boomNow);
+          boomGain.gain.exponentialRampToValueAtTime(0.01, boomNow + 0.45);
+
+          boomOsc.connect(boomGain);
+          boomGain.connect(this.ctx.destination);
+          boomOsc.start(boomNow);
+          boomOsc.stop(boomNow + 0.45);
+        }, 280);
+      }
+    }
+
+    /* ==========================================================
+       2. 关卡结算全屏物理粒子烟花系统 (Canvas 2D Physics)
+       ========================================================== */
+    class FireworksEngine {
+      constructor(canvasId, soundEngine) {
+        this.canvas = document.getElementById(canvasId);
+        this.ctx = this.canvas.getContext('2d');
+        this.soundEngine = soundEngine;
+        this.particles = [];
+        this.running = false;
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+      }
+
+      resize() {
+        this.canvas.width = window.innerWidth;
+        this.canvas.height = window.innerHeight;
+      }
+
+      start(durationMs = 4500) {
+        this.resize();
+        this.canvas.style.display = 'block';
+        this.running = true;
+        this.particles = [];
+        const startTime = Date.now();
+
+        const launchInterval = setInterval(() => {
+          if (!this.running || Date.now() - startTime > durationMs) {
+            clearInterval(launchInterval);
+            return;
+          }
+          this.createBurst();
+        }, 320);
+
+        this.animate();
+
+        setTimeout(() => {
+          this.stop();
+        }, durationMs + 1000);
+      }
+
+      stop() {
+        this.running = false;
+        setTimeout(() => {
+          if (!this.running) {
+            this.canvas.style.display = 'none';
+            this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+          }
+        }, 800);
+      }
+
+      createBurst() {
+        const x = this.canvas.width * (0.18 + Math.random() * 0.64);
+        const y = this.canvas.height * (0.15 + Math.random() * 0.38);
+        const colors = ['#ff1744', '#ffea00', '#00e676', '#00e5ff', '#d500f9', '#ff9100', '#ffffff'];
+        const burstColor = colors[Math.floor(Math.random() * colors.length)];
+        const count = 75 + Math.floor(Math.random() * 35);
+
+        this.soundEngine.playFirework();
+
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = Math.random() * 8 + 2.5;
+          this.particles.push({
+            x: x,
+            y: y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            decay: Math.random() * 0.015 + 0.015,
+            color: burstColor,
+            size: Math.random() * 4 + 2
+          });
+        }
+      }
+
+      animate() {
+        if (!this.running && this.particles.length === 0) return;
+
+        this.ctx.globalCompositeOperation = 'destination-out';
+        this.ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+        this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+        this.ctx.globalCompositeOperation = 'lighter';
+
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.088;
+          p.vx *= 0.98;
+          p.vy *= 0.98;
+          p.alpha -= p.decay;
+
+          if (p.alpha <= 0) {
+            this.particles.splice(i, 1);
+            continue;
+          }
+
+          this.ctx.save();
+          this.ctx.globalAlpha = p.alpha;
+          this.ctx.fillStyle = p.color;
+          this.ctx.beginPath();
+          this.ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          this.ctx.fill();
+          this.ctx.restore();
+        }
+
+        requestAnimationFrame(() => this.animate());
+      }
+    }
+
+    /* ==========================================================
+       3. 游戏核心逻辑控制器 (从个位向前输入、答题速度巨锤特效、连续连击)
+       ========================================================== */
+    class MathMoleGame {
+      constructor() {
+        this.sound = new SoundFXEngine();
+        this.fireworks = new FireworksEngine('fireworksCanvas', this.sound);
+
+        // 状态变量
+        this.opType = 'addsub';
+        this.difficulty = 30;
+        this.currentQuestionIdx = 1;
+        this.totalQuestions = 10;
+        this.lives = 3;
+        this.combo = 0;
+        this.maxCombo = 0;
+        this.correctCount = 0;
+        this.fastCount = 0; // SSS 速度计数
+        this.startTime = 0;
+        this.questionStartTime = 0;
+
+        // 当前题目
+        this.numA = 0;
+        this.numB = 0;
+        this.operator = '+';
+        this.correctAnswer = 0;
+        this.currentInput = ''; // 字符串，新输入的个位数放在右侧，高位依次从左边推入
+        this.isLocked = false;
+
+        // 爆笑挑衅台词库
+        this.tauntQuotes = [
+          "💭 算不出来了吧~ 😜",
+          "💭 快点做呀，我都等困了 🥱",
+          "💭 有本事来敲我呀！😏",
+          "💭 这道题你会做吗？🤔",
+          "💭 略略略，打不着~ 😛",
+          "💭 嘿嘿，不敢敲吧~ 🐾"
+        ];
+        this.nervousQuotes = [
+          "💭 汗！你真会做？！😳",
+          "💭 瞄准了吗... 手下留情！👀",
+          "💭 糟了，好像答对了？😱",
+          "💭 别敲我脑袋呀！🙈"
+        ];
+
+        // DOM 元素缓存
+        this.dom = {
+          root: document.getElementById('gameRoot'),
+          speedLines: document.getElementById('speedLines'),
+          coinFountain: document.getElementById('coinFountain'),
+          opBtns: document.querySelectorAll('#opSelector .pill-btn'),
+          diffBtns: document.querySelectorAll('#diffSelector .pill-btn'),
+          audioBtn: document.getElementById('audioToggleBtn'),
+          restartBtn: document.getElementById('restartBtn'),
+          qNum: document.getElementById('questionNum'),
+          speedBadge: document.getElementById('speedBadge'),
+          comboBadge: document.getElementById('comboBadge'),
+          livesDisplay: document.getElementById('livesDisplay'),
+          numA: document.getElementById('numA'),
+          numB: document.getElementById('numB'),
+          mathOp: document.getElementById('mathOp'),
+          answerBox: document.getElementById('answerBox'),
+          answerText: document.getElementById('answerText'),
+          cursorBlink: document.getElementById('cursorBlink'),
+          keypad: document.getElementById('keypad'),
+          
+          // 地鼠及动效与挑衅气泡
+          mole: document.getElementById('moleCharacter'),
+          tauntBubble: document.getElementById('tauntBubble'),
+          hammer: document.getElementById('hammerWrapper'),
+          bangFx: document.getElementById('bangFx'),
+          dizzyStars: document.getElementById('dizzyStars'),
+          sweatDrop: document.getElementById('sweatDrop'),
+          
+          // 眼睛组
+          eyesTaunting: document.getElementById('moleEyesTaunting'),
+          eyesNervous: document.getElementById('moleEyesNervous'),
+          eyesHit: document.getElementById('moleEyesHit'),
+          eyesTauntWrong: document.getElementById('moleEyesTauntWrong'),
+
+          // 嘴巴组
+          mouthSmirk: document.getElementById('moleMouthSmirk'),
+          mouthO: document.getElementById('moleMouthO'),
+          mouthHit: document.getElementById('moleMouthHit'),
+          mouthTauntWrong: document.getElementById('moleMouthTauntWrong'),
+
+          // 弹窗
+          victoryModal: document.getElementById('victoryModal'),
+          modalTitle: document.getElementById('modalTitle'),
+          modalStars: document.getElementById('modalStars'),
+          resOpType: document.getElementById('resOpType'),
+          resDiff: document.getElementById('resDiff'),
+          resFastCount: document.getElementById('resFastCount'),
+          resTime: document.getElementById('resTime'),
+          resAcc: document.getElementById('resAcc'),
+          resCombo: document.getElementById('resCombo'),
+          nextLevelBtn: document.getElementById('nextLevelBtn')
+        };
+
+        this.bindEvents();
+        this.startLevel();
+      }
+
+      bindEvents() {
+        // 运算类型切换
+        this.dom.opBtns.forEach(btn => {
+          btn.addEventListener('click', () => {
+            this.sound.playClick();
+            this.dom.opBtns.forEach(b => b.classList.remove('op-active'));
+            btn.classList.add('op-active');
+            this.opType = btn.dataset.op;
+            this.startLevel();
+          });
+        });
+
+        // 难度级别切换
+        this.dom.diffBtns.forEach(btn => {
+          btn.addEventListener('click', () => {
+            this.sound.playClick();
+            this.dom.diffBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            this.difficulty = parseInt(btn.dataset.diff, 10);
+            this.startLevel();
+          });
+        });
+
+        // 声音切换
+        this.dom.audioBtn.addEventListener('click', () => {
+          this.sound.muted = !this.sound.muted;
+          this.dom.audioBtn.textContent = this.sound.muted ? '🔇' : '🔊';
+          if (!this.sound.muted) this.sound.playClick();
+        });
+
+        // 重启关卡
+        this.dom.restartBtn.addEventListener('click', () => {
+          this.sound.playClick();
+          this.startLevel();
+        });
+
+        // 下一关按钮
+        this.dom.nextLevelBtn.addEventListener('click', () => {
+          this.sound.playClick();
+          this.dom.victoryModal.classList.remove('show');
+          this.startLevel();
+        });
+
+        // 虚拟键盘点击
+        this.dom.keypad.addEventListener('click', (e) => {
+          const btn = e.target.closest('.key-btn');
+          if (!btn || this.isLocked) return;
+          const key = btn.dataset.key;
+          this.handleKeyInput(key);
+        });
+
+        // 电脑实体键盘按键监听
+        window.addEventListener('keydown', (e) => {
+          if (this.isLocked) return;
+          if (e.key >= '0' && e.key <= '9') {
+            this.handleKeyInput(e.key);
+          } else if (e.key === 'Backspace') {
+            this.handleKeyInput('BACK');
+          } else if (e.key === 'Enter') {
+            this.handleKeyInput('ENTER');
+          } else if (e.key.toLowerCase() === 'c' || e.key === 'Escape') {
+            this.handleKeyInput('C');
+          }
+        });
+      }
+
+      /* 🌟 核心：从个位向高位输入逻辑 (从后向前输入) */
+      handleKeyInput(key) {
+        if (key >= '0' && key <= '9') {
+          if (this.currentInput.length < 5) {
+            this.sound.playClick();
+            // 新输入的数字作为更高位推入在左侧 (例如先按5成'5'，再按7成'75')
+            this.currentInput = key + this.currentInput;
+            this.updateInputDisplay();
+            this.setMoleState('nervous');
+          }
+        } else if (key === 'BACK') {
+          if (this.currentInput.length > 0) {
+            this.sound.playClick();
+            // 退格：删除最近一次从左侧输入的最高位数字
+            this.currentInput = this.currentInput.slice(1);
+            this.updateInputDisplay();
+            if (this.currentInput.length === 0) {
+              this.setMoleState('idle-taunt');
+            }
+          }
+        } else if (key === 'C') {
+          this.sound.playClick();
+          this.currentInput = '';
+          this.updateInputDisplay();
+          this.setMoleState('idle-taunt');
+        } else if (key === 'ENTER') {
+          this.submitAnswer();
+        }
+      }
+
+      updateInputDisplay() {
+        this.dom.answerText.textContent = this.currentInput;
+        this.dom.answerBox.classList.toggle('active', this.currentInput.length > 0);
+      }
+
+      startLevel() {
+        this.currentQuestionIdx = 1;
+        this.lives = 3;
+        this.combo = 0;
+        this.maxCombo = 0;
+        this.correctCount = 0;
+        this.fastCount = 0;
+        this.startTime = Date.now();
+        this.isLocked = false;
+
+        this.updateLivesDisplay();
+        this.updateComboDisplay();
+        this.nextQuestion();
+      }
+
+      updateLivesDisplay() {
+        let hearts = '';
+        for (let i = 0; i < 3; i++) {
+          hearts += i < this.lives ? '<span>❤️</span>' : '<span>🖤</span>';
+        }
+        this.dom.livesDisplay.innerHTML = hearts;
+      }
+
+      updateComboDisplay() {
+        if (this.combo >= 2) {
+          this.dom.comboBadge.textContent = `🔥 COMBO x${this.combo}`;
+          this.dom.comboBadge.classList.add('show');
+        } else {
+          this.dom.comboBadge.classList.remove('show');
+        }
+      }
+
+      // 生成严谨随机四则数学题 (除法必整除，无负数)
+      generateQuestion() {
+        let op = '+';
+        if (this.opType === 'addsub') {
+          op = Math.random() > 0.5 ? '+' : '-';
+        } else if (this.opType === 'muldiv') {
+          op = Math.random() > 0.5 ? '×' : '÷';
+        } else {
+          const ops = ['+', '-', '×', '÷'];
+          op = ops[Math.floor(Math.random() * ops.length)];
+        }
+
+        let a, b, ans;
+
+        if (op === '+') {
+          if (this.difficulty === 30) {
+            a = Math.floor(Math.random() * 20) + 1;
+            b = Math.floor(Math.random() * (30 - a)) + 1;
+          } else if (this.difficulty === 100) {
+            a = Math.floor(Math.random() * 70) + 10;
+            b = Math.floor(Math.random() * (100 - a)) + 5;
+          } else if (this.difficulty === 1000) {
+            a = Math.floor(Math.random() * 650) + 50;
+            b = Math.floor(Math.random() * (1000 - a)) + 30;
+          } else {
+            a = Math.floor(Math.random() * 6500) + 500;
+            b = Math.floor(Math.random() * (10000 - a)) + 300;
+          }
+          ans = a + b;
+        } else if (op === '-') {
+          if (this.difficulty === 30) {
+            a = Math.floor(Math.random() * 25) + 5;
+            b = Math.floor(Math.random() * a) + 1;
+          } else if (this.difficulty === 100) {
+            a = Math.floor(Math.random() * 80) + 15;
+            b = Math.floor(Math.random() * (a - 5)) + 3;
+          } else if (this.difficulty === 1000) {
+            a = Math.floor(Math.random() * 850) + 100;
+            b = Math.floor(Math.random() * (a - 40)) + 20;
+          } else {
+            a = Math.floor(Math.random() * 8500) + 1000;
+            b = Math.floor(Math.random() * (a - 400)) + 200;
+          }
+          ans = a - b;
+        } else if (op === '×') {
+          if (this.difficulty === 30) {
+            a = Math.floor(Math.random() * 5) + 2;
+            b = Math.floor(Math.random() * Math.floor(30 / a)) + 1;
+          } else if (this.difficulty === 100) {
+            a = Math.floor(Math.random() * 8) + 2;
+            b = Math.floor(Math.random() * Math.min(12, Math.floor(100 / a))) + 2;
+          } else if (this.difficulty === 1000) {
+            a = Math.floor(Math.random() * 80) + 12;
+            b = Math.floor(Math.random() * 8) + 2;
+          } else {
+            a = Math.floor(Math.random() * 200) + 25;
+            b = Math.floor(Math.random() * 20) + 3;
+          }
+          ans = a * b;
+        } else if (op === '÷') {
+          let divisor, quotient;
+          if (this.difficulty === 30) {
+            divisor = Math.floor(Math.random() * 5) + 2;
+            quotient = Math.floor(Math.random() * Math.floor(30 / divisor)) + 1;
+          } else if (this.difficulty === 100) {
+            divisor = Math.floor(Math.random() * 8) + 2;
+            quotient = Math.floor(Math.random() * Math.min(12, Math.floor(100 / divisor))) + 2;
+          } else if (this.difficulty === 1000) {
+            divisor = Math.floor(Math.random() * 8) + 2;
+            quotient = Math.floor(Math.random() * 90) + 10;
+          } else {
+            divisor = Math.floor(Math.random() * 20) + 3;
+            quotient = Math.floor(Math.random() * 150) + 20;
+          }
+          a = divisor * quotient;
+          b = divisor;
+          ans = quotient;
+        }
+
+        this.numA = a;
+        this.numB = b;
+        this.operator = op;
+        this.correctAnswer = ans;
+
+        this.dom.numA.textContent = this.numA;
+        this.dom.numB.textContent = this.numB;
+        this.dom.mathOp.textContent = this.operator;
+      }
+
+      nextQuestion() {
+        this.currentInput = '';
+        this.updateInputDisplay();
+        this.dom.answerBox.className = 'answer-box active';
+        this.dom.qNum.textContent = this.currentQuestionIdx;
+        this.dom.speedBadge.textContent = '⚡ 思考中...';
+        this.setMoleState('idle-taunt');
+        this.generateQuestion();
+        this.questionStartTime = Date.now();
+        this.isLocked = false;
+      }
+
+      submitAnswer() {
+        if (this.currentInput === '' || this.isLocked) return;
+        const userAns = parseInt(this.currentInput, 10);
+        this.isLocked = true;
+
+        if (userAns === this.correctAnswer) {
+          this.handleCorrect();
+        } else {
+          this.handleWrong();
+        }
+      }
+
+      // 💥 触发金币爆射喷泉
+      spawnCoins(count = 14) {
+        this.dom.coinFountain.innerHTML = '';
+        this.dom.coinFountain.classList.add('show');
+        const icons = ['🪙', '⭐', '💎', '✨', '🎯', '👑'];
+        for (let i = 0; i < count; i++) {
+          const coin = document.createElement('div');
+          coin.className = 'fountain-coin';
+          coin.textContent = icons[Math.floor(Math.random() * icons.length)];
+          const angle = Math.random() * Math.PI * 2;
+          const dist = 60 + Math.random() * 100;
+          coin.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+          coin.style.setProperty('--ty', `${Math.sin(angle) * dist - 55}px`);
+          this.dom.coinFountain.appendChild(coin);
+        }
+        setTimeout(() => {
+          this.dom.coinFountain.classList.remove('show');
+        }, 750);
+      }
+
+      /* 🌟 根据作答时间与连击数决定锤子大小与打击特效 */
+      handleCorrect() {
+        const timeTaken = (Date.now() - this.questionStartTime) / 1000;
+        this.correctCount++;
+        this.combo++;
+        if (this.combo > this.maxCombo) this.maxCombo = this.combo;
+        this.updateComboDisplay();
+
+        // 判定作答速度等级
+        let speedTier = 'A';
+        let hammerScale = 1.0;
+        let bangText = '💥 BANG!';
+
+        if (timeTaken <= 2.5) {
+          speedTier = 'SSS';
+          hammerScale = 1.85; // 巨型泰坦神锤
+          bangText = `⚡ 神速秒杀! SSS (${timeTaken.toFixed(1)}s)`;
+          this.fastCount++;
+        } else if (timeTaken <= 4.8) {
+          speedTier = 'S';
+          hammerScale = 1.4;  // 大型烈焰重锤
+          bangText = `🔥 极速击破! S (${timeTaken.toFixed(1)}s)`;
+        } else {
+          speedTier = 'A';
+          hammerScale = 1.05;
+          bangText = `👍 命中! (${timeTaken.toFixed(1)}s)`;
+        }
+
+        // 连击加成词
+        if (this.combo >= 5) {
+          bangText = `👑 GODLIKE x${this.combo}! ` + bangText;
+        } else if (this.combo >= 3) {
+          bangText = `⚡ MEGA COMBO x${this.combo}! ` + bangText;
+        }
+
+        document.documentElement.style.setProperty('--hammer-scale', hammerScale);
+        this.dom.speedBadge.textContent = speedTier === 'SSS' ? `⚡ SSS 神速 ${timeTaken.toFixed(1)}s` : `⏱️ ${timeTaken.toFixed(1)}s`;
+
+        // 激活漫画速度线
+        this.dom.speedLines.classList.add('active');
+        setTimeout(() => {
+          this.dom.speedLines.classList.remove('active');
+        }, speedTier === 'SSS' ? 600 : 450);
+
+        // 喷射金币 (速度越快、连击越高喷射越多)
+        this.spawnCoins(speedTier === 'SSS' ? 24 : 14);
+
+        // 视觉与状态反馈
+        this.dom.answerBox.className = 'answer-box correct';
+        this.sound.playBang(speedTier, this.combo);
+        this.sound.playChime();
+
+        // 连击多段暴击 vs 单发重锤
+        if (this.combo >= 3) {
+          this.setMoleState('combo-barrage');
+          this.dom.hammer.classList.remove('strike', 'barrage-strike');
+          void this.dom.hammer.offsetWidth;
+          this.dom.hammer.classList.add('barrage-strike');
+
+          // 连环打击音效
+          setTimeout(() => this.sound.playBang(speedTier, this.combo), 220);
+          setTimeout(() => this.sound.playBang(speedTier, this.combo), 440);
+        } else {
+          this.setMoleState('hit');
+          this.dom.hammer.classList.remove('strike', 'barrage-strike');
+          void this.dom.hammer.offsetWidth;
+          this.dom.hammer.classList.add('strike');
+        }
+
+        // BANG 爆发文字
+        this.dom.bangFx.textContent = bangText;
+        this.dom.bangFx.classList.remove('show');
+        void this.dom.bangFx.offsetWidth;
+        this.dom.bangFx.classList.add('show');
+
+        // 屏幕狂震 (SSS 级别全屏震颤更剧烈)
+        this.dom.root.classList.remove('shake-screen');
+        void this.dom.root.offsetWidth;
+        this.dom.root.classList.add('shake-screen');
+
+        setTimeout(() => {
+          if (this.currentQuestionIdx >= this.totalQuestions) {
+            this.showVictory();
+          } else {
+            this.currentQuestionIdx++;
+            this.nextQuestion();
+          }
+        }, this.combo >= 3 ? 1150 : 980);
+      }
+
+      // 😜 答错处理: 地鼠跳起大舌头鬼脸 + 滑稽音效 + 扣生命
+      handleWrong() {
+        this.combo = 0;
+        this.updateComboDisplay();
+        this.lives--;
+        this.updateLivesDisplay();
+
+        this.dom.answerBox.className = 'answer-box wrong';
+        this.setMoleState('taunt-wrong');
+        this.sound.playTease();
+
+        setTimeout(() => {
+          if (this.lives <= 0) {
+            this.showGameOver();
+          } else {
+            this.currentQuestionIdx++;
+            if (this.currentQuestionIdx > this.totalQuestions) {
+              this.showVictory();
+            } else {
+              this.nextQuestion();
+            }
+          }
+        }, 1150);
+      }
+
+      // 切换地鼠微表情、挑衅状态与气泡台词
+      setMoleState(state) {
+        this.dom.mole.className = `mole-character ${state}`;
+        this.dom.dizzyStars.classList.toggle('show', state === 'hit' || state === 'combo-barrage');
+        this.dom.sweatDrop.classList.toggle('show', state === 'taunt-wrong' || state === 'nervous');
+
+        // 气泡控制
+        if (state === 'idle-taunt') {
+          const quote = this.tauntQuotes[Math.floor(Math.random() * this.tauntQuotes.length)];
+          this.dom.tauntBubble.textContent = quote;
+          this.dom.tauntBubble.style.display = 'block';
+        } else if (state === 'nervous') {
+          const quote = this.nervousQuotes[Math.floor(Math.random() * this.nervousQuotes.length)];
+          this.dom.tauntBubble.textContent = quote;
+          this.dom.tauntBubble.style.display = 'block';
+        } else {
+          this.dom.tauntBubble.style.display = 'none';
+        }
+
+        // 眼睛
+        this.dom.eyesTaunting.style.display = state === 'idle-taunt' ? 'block' : 'none';
+        this.dom.eyesNervous.style.display = state === 'nervous' ? 'block' : 'none';
+        this.dom.eyesHit.style.display = (state === 'hit' || state === 'combo-barrage') ? 'block' : 'none';
+        this.dom.eyesTauntWrong.style.display = state === 'taunt-wrong' ? 'block' : 'none';
+
+        // 嘴巴
+        this.dom.mouthSmirk.style.display = state === 'idle-taunt' ? 'block' : 'none';
+        this.dom.mouthO.style.display = state === 'nervous' ? 'block' : 'none';
+        this.dom.mouthHit.style.display = (state === 'hit' || state === 'combo-barrage') ? 'block' : 'none';
+        this.dom.mouthTauntWrong.style.display = state === 'taunt-wrong' ? 'block' : 'none';
+      }
+
+      // 通关胜利与烟花盛典
+      showVictory() {
+        const timeSpent = Math.round((Date.now() - this.startTime) / 1000);
+        const accuracy = Math.round((this.correctCount / this.totalQuestions) * 100);
+
+        this.dom.modalTitle.textContent = '🎉 闯关大胜利！';
+        let stars = '⭐⭐⭐';
+        if (this.lives === 2) stars = '⭐⭐';
+        if (this.lives === 1) stars = '⭐';
+        this.dom.modalStars.textContent = stars;
+
+        const opNameMap = { addsub: '加减法', muldiv: '乘除法', all: '四则混合' };
+        this.dom.resOpType.textContent = opNameMap[this.opType] || '加减法';
+        this.dom.resDiff.textContent = `${this.difficulty}以内`;
+        this.dom.resFastCount.textContent = `${this.fastCount} 次 (SSS)`;
+        this.dom.resTime.textContent = `${timeSpent} 秒`;
+        this.dom.resAcc.textContent = `${accuracy}% (${this.correctCount}/${this.totalQuestions})`;
+        this.dom.resCombo.textContent = `${this.maxCombo} 连击`;
+        this.dom.nextLevelBtn.textContent = '🎉 再来一轮挑战！';
+
+        this.dom.victoryModal.classList.add('show');
+        this.sound.playVictoryFanfare();
+        this.fireworks.start(5000);
+      }
+
+      // 游戏结束 (生命耗尽)
+      showGameOver() {
+        this.dom.modalTitle.textContent = '💪 再接再厉！';
+        this.dom.modalStars.textContent = '🌟';
+        const opNameMap = { addsub: '加减法', muldiv: '乘除法', all: '四则混合' };
+        this.dom.resOpType.textContent = opNameMap[this.opType] || '加减法';
+        this.dom.resDiff.textContent = `${this.difficulty}以内`;
+        this.dom.resFastCount.textContent = `${this.fastCount} 次 (SSS)`;
+        this.dom.resTime.textContent = `${Math.round((Date.now() - this.startTime) / 1000)} 秒`;
+        this.dom.resAcc.textContent = `${this.correctCount}/${this.totalQuestions}`;
+        this.dom.resCombo.textContent = `${this.maxCombo} 连击`;
+        this.dom.nextLevelBtn.textContent = '🔄 重新挑战本关';
+
+        this.dom.victoryModal.classList.add('show');
+      }
+    }
+
+    // 页面加载就绪后初始化游戏
+    window.addEventListener('DOMContentLoaded', () => {
+      new MathMoleGame();
+    });
+  </script>
+</body>
+</html>
