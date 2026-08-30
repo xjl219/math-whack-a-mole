@@ -8,6 +8,7 @@
     "cap:sync": "npx cap sync",
     "cap:android": "npx cap open android",
     "cap:ios": "npx cap open ios",
+    "build": "mkdir -p dist && cp index.html manifest.json sw.js generate-icons.js icon.svg icon-192.png icon-512.png dist/",
     "build:apk": "npx cap sync android"
   },
   "dependencies": {
